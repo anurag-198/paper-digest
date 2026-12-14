@@ -63,6 +63,18 @@ function applyTheme() {
 theme.onclick = () => { dark = !dark; applyTheme(); persist(); drawOrbit(); };
 const tag = id => `<span class="tag ${id}">${icon(id)}${esc(tracks[id].name)}</span>`;
 const link = (url, label) => `<a target="_blank" rel="noopener noreferrer" href="${esc(url)}">${label}${icon('out')}</a>`;
+function paperUrl(p) {
+  return p.version ? 'https://arxiv.org/abs/' + p.version : p.record;
+}
+function pdfUrl(p) {
+  return p.version ? 'https://arxiv.org/pdf/' + p.version : null;
+}
+function badge(p) {
+  return `<span class="venue">${link(p.record || paperUrl(p), esc(p.venue || 'arXiv preprint'))}</span>`;
+}
+function zoteroButton(p) {
+  return `<button data-zotero="${p.id}"><b aria-hidden="true">Z</b>Zotero</button>`;
+}
 function bookmark(p) {
   const active = saved.has(p.id);
   const label = active ? 'Remove from saved' : 'Save paper';
@@ -73,11 +85,12 @@ function card(p) {
   return `<article>
     <div class="row">${tag(p.track)}${p.top ? `<span class="pick">${icon('star')}Top pick</span>` : ''}${bookmark(p)}</div>
     <h2><button data-open="${p.id}">${esc(p.title)}</button></h2>
-    <div class="meta">${esc(authors)} <span>·</span> ${date(p.published)}</div>
+    <div class="meta">${esc(authors)} <span>·</span> ${date(p.published)} ${badge(p)}</div>
     <p>${esc(p.summary)}</p>
     <div class="actions"><button class="primary" data-open="${p.id}">Read brief ${icon('arrow')}</button>
       ${read.has(p.id) ? `<span class="read">${icon('check')}Read</span>` : ''}
-      ${link('https://arxiv.org/pdf/' + p.version, 'PDF')}</div>
+      ${zoteroButton(p)}
+      ${pdfUrl(p) ? link(pdfUrl(p), 'PDF') : link(paperUrl(p), 'Paper')}</div>
   </article>`;
 }
 const grid = papers => `<div class="grid">${papers.map(card).join('')}</div>`;
@@ -90,7 +103,7 @@ function list() {
     const papers = issue.papers.filter(p => {
       if (page === 'saved' && !saved.has(p.id)) return false;
       if (filter && filter !== p.track) return false;
-      return [p.title, ...p.authors, ...p.projects, p.summary, issue.date, date(issue.date, true)]
+      return [p.title, ...p.authors, ...p.projects, p.venue || 'arXiv preprint', p.summary, issue.date, date(issue.date, true)]
         .join(' ').toLowerCase().includes(query);
     });
     if (!papers.length) return '';
@@ -119,7 +132,7 @@ function render() {
     main.insertAdjacentHTML('beforeend', `<div class="grid">${profile.tracks.map(t =>
       `<article>${tag(t.id)}<p>${esc(t.description)}</p></article>`).join('')}</div>
       <h3>Active projects</h3><ul>${profile.projects.map(p=>`<li>${esc(p.name)}</li>`).join('')}</ul>
-      <p>Daily picks favour recent work and balance coverage across the week. The site owner can edit the research profile in ${window.digest.repository ? link(window.digest.repository + '/edit/main/profile.json', 'profile.json') : 'profile.json'}.</p>`);
+      <p>Each edition aims for two verified publications, a recent arXiv preprint and the best remaining match across the four tracks. Venue badges link to publication records. An arXiv badge identifies the version we found. The site owner can edit the research profile in ${window.digest.repository ? link(window.digest.repository + '/edit/main/profile.json', 'profile.json') : 'profile.json'}.</p>`);
   } else {
     if (page !== 'today') {
       main.insertAdjacentHTML('beforeend', `<div class="filters"><label>${icon('search')}<input aria-label="Search papers" type="search" placeholder="Search papers"></label>
@@ -135,41 +148,74 @@ function render() {
   window.scrollTo(0, 0);
 }
 function brief(p) {
-  const base = 'https://arxiv.org/';
+
   const sections = [['Key result', p.result], ['Why it matters', p.why], ['What to check', p.check], ['Suggested experiment', p.experiment]];
   dialog.querySelector('.inside').innerHTML = `<div class="row">${tag(p.track)}${bookmark(p)}<button class="icon-button" aria-label="Close brief" data-close>${icon('close')}</button></div>
   <h2 id="paper-title">${esc(p.title)}</h2><div class="meta">${esc(p.authors.join(', '))} · ${date(p.published)}</div>
-  <div class="links">${link(base+'abs/'+p.version,'arXiv')}${link(base+'pdf/'+p.version,icon('file')+'PDF')}${p.code ? link(p.code,'Code') : ''}</div>
+  <div class="links">${badge(p)}${p.record && p.version ? link(paperUrl(p),'arXiv') : ''}${pdfUrl(p) ? link(pdfUrl(p),icon('file')+'PDF') : ''}${p.code ? link(p.code,'Code') : ''}</div>
   <p>${esc(p.summary)}</p>
   ${sections.map(([label, text])=>`<h4>${label}</h4><p>${esc(text)}</p>`).join('')}
   <details><summary>${p.source === 'model' ? 'AI brief based on abstract' : 'Based on abstract'} · View source</summary><p>${esc(p.abstract)}</p></details>
-  <div class="tools"><button data-copy="${p.id}">${icon('copy')}Copy note template</button><button data-read="${p.id}"></button></div>
-  <small>Paste the template into a private Zotero note. On mobile, share the arXiv page with Zotero to save the paper.</small>
+  <div class="tools">${zoteroButton(p)}<button data-copy="${p.id}">${icon('copy')}Copy research note</button><button data-read="${p.id}"></button></div>
+  <small>Paste the research note into your personal Zotero library.</small>
   <textarea aria-label="Note template" hidden readonly></textarea>`;
   updateRead(p.id);
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
   dialog.scrollTop = 0;
 }
 function updateRead(id) {
   const button = dialog.querySelector('[data-read]');
   button.innerHTML = read.has(id) ? icon('check')+'Mark unread' : 'Mark as read';
 }
+function zotero(p) {
+  const url = paperUrl(p);
+  const canShare = navigator.share && (!navigator.canShare || navigator.canShare({url}));
+  dialog.querySelector('.inside').innerHTML = `
+    <div class="row"><h2 id="paper-title">Zotero</h2><button class="icon-button" aria-label="Close Zotero" data-close>${icon('close')}</button></div>
+    <p class="paper-name">${esc(p.title)}</p>
+    <h4>Save paper</h4>
+    <p>On your phone, share the paper link and choose Zotero. On desktop, open the paper and click the ${link('https://www.zotero.org/download/', 'Zotero Connector')} in your browser.</p>
+    <div class="tools save-tools">${canShare ? `<button data-share="${p.id}">Share paper</button>` : ''}${link(url,'Open paper')}</div>
+    <h4>Add your research note</h4>
+    <p>Copy the summary, evidence to check and experiment idea. In Zotero, select the saved paper, add a note and paste.</p>
+    <div class="tools save-tools"><button data-copy="${p.id}">${icon('copy')}Copy research note</button>${link('https://www.zotero.org/mylibrary','Open Zotero Library')}</div>
+    <textarea aria-label="Research note" hidden readonly></textarea>
+    <button class="primary" data-open="${p.id}">Read brief</button>`;
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+  dialog.querySelector('[data-close]').focus();
+}
+async function sharePaper(p) {
+  try {
+    await navigator.share({title:p.title, url:paperUrl(p)});
+  } catch (error) {
+    if (error.name !== 'AbortError') dialog.querySelector('[data-share]').textContent = 'Share failed. Try Open paper';
+  }
+}
 async function copyNote(p) {
-  const template = [p.title, 'https://arxiv.org/abs/'+p.version, '', 'Idea worth keeping', '', 'Evidence to check', '', 'Next experiment', ''].join('\n');
+  const citation = [p.authors.join(', '), p.title, p.venue || 'arXiv preprint', date(p.published)].join(' · ');
+  const template = [citation, p.record || paperUrl(p),
+    p.record && p.version ? paperUrl(p) : '', '',
+    'Key finding', p.result, '', 'Project relevance', p.why, '',
+    'Limitations and evidence to check', p.check, '',
+    'Next experiment (suggestion)', p.experiment, '', 'My thoughts', ''].join('\n');
   try {
     await navigator.clipboard.writeText(template);
-    dialog.querySelector('[data-copy]').innerHTML = icon('check') + 'Template copied';
+    dialog.querySelector('[data-copy]').innerHTML = icon('check') + 'Note copied';
   } catch {
     const field = dialog.querySelector('textarea');
     field.hidden = false;
     field.value = template;
+    field.focus();
     field.select();
   }
 }
 document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button) return;
-  const {open, save, copy, read: id} = button.dataset;
+  const {open, save, copy, read: id, zotero: note, share} = button.dataset;
+  if (note) zotero(byId.get(note));
+  if (share) sharePaper(byId.get(share));
   if (open) brief(byId.get(open));
   if (button.hasAttribute('data-close')) dialog.close();
   if (save) {

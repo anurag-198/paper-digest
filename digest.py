@@ -1,6 +1,7 @@
-"""Build an edition from the arXiv Atom API, with optional local Ollama summaries."""
+"""Build an edition from arXiv and verified publications, with optional local Ollama summaries."""
 import argparse
 import datetime as dt
+import itertools
 import json
 import os
 import re
@@ -9,18 +10,18 @@ import time
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from collections import Counter, defaultdict
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+import publications
+from publications import normalize
 
 ROOT = Path(__file__).resolve().parent
 PROFILE = json.loads((ROOT / "profile.json").read_text())
 TRACKS = PROFILE["tracks"]
 ARCHIVE = ROOT / "editions"
 SYDNEY = ZoneInfo("Australia/Sydney")
-
-
-def normalize(text):
-    return re.sub(r"[^a-z0-9]+", " ", text.lower()).strip()
 
 
 def parse_feed(xml):
@@ -31,7 +32,9 @@ def parse_feed(xml):
         if not re.fullmatch(r"\d{4}\.\d{4,5}(v\d+)?", identifier):
             raise ValueError("Unexpected arXiv response: " + identifier)
         summary = " ".join(entry.findtext("{*}summary").split())
+        doi = entry.findtext("{*}doi")
         papers.append({
+            **({"doi": doi.lower()} if doi else {}),
             "id": re.sub(r"v\d+$", "", identifier),
             "version": identifier,
             "title": " ".join(entry.findtext("{*}title").split()),
@@ -42,33 +45,54 @@ def parse_feed(xml):
     return papers
 
 
+def arxiv_query(query, limit):
+    params = urllib.parse.urlencode(dict(search_query=query, sortBy="submittedDate",
+                                         sortOrder="descending", max_results=limit))
+    url = "https://export.arxiv.org/api/query?" + params
+    return subprocess.check_output(["curl", "-fsSL", "--max-time", "35", "-A", "PaperOrbit/1.0", url])
+
+
 def discover(cache=None):
     pool = {}
-    for track in TRACKS:
+    for index, track in enumerate(TRACKS):
         source = cache / (track["id"] + ".xml") if cache else None
-        if source and source.exists():
-            xml = source.read_bytes()
-        else:
-            query = " OR ".join(f'abs:"{term}"' for term in track["queries"])
-            params = urllib.parse.urlencode(dict(search_query=query, sortBy="submittedDate",
-                                                 sortOrder="descending", max_results=70))
-            url = "https://export.arxiv.org/api/query?" + params
-            for attempt in range(3):
+        try:
+            if source and source.exists():
+                xml = source.read_bytes()
+            else:
+                if index:
+                    time.sleep(4)
+                query = " OR ".join(f'abs:"{term}"' for term in track["queries"])
                 try:
-                    if pool or attempt:
-                        time.sleep(4 * (2 ** attempt))
-                    xml = subprocess.check_output(["curl", "-fsSL", "--max-time", "45",
-                                                   "-A", "PaperOrbit/1.0", url])
-                    break
+                    xml = arxiv_query(query, 70)
                 except subprocess.CalledProcessError:
-                    if attempt == 2:
-                        raise
-            if source:
-                source.write_bytes(xml)
-        papers = parse_feed(xml)
+                    time.sleep(8)
+                    xml = arxiv_query(query, 70)
+            papers = parse_feed(xml)
+        except (subprocess.CalledProcessError, ET.ParseError, ValueError, AttributeError):
+            print(f"::warning::arXiv unavailable for {track['id']}")
+            continue
+        if source and not source.exists():
+            source.write_bytes(xml)
         print(track["name"], len(papers), flush=True)
         pool.update({paper["id"]: paper for paper in papers})
     return list(pool.values())
+
+
+def open_copies(records):
+    """Look for open copies by title, then verify identity when merging."""
+    titles = list(dict.fromkeys(normalize(p["title"]) for p in records))
+    for offset in range(0, min(len(titles), 48), 8):
+        query = " OR ".join(f'ti:"{title[:140]}"' for title in titles[offset:offset+8] if title)
+        if not query:
+            continue
+        time.sleep(4)
+        try:
+            for paper in parse_feed(arxiv_query(query, 20)):
+                if normalize(paper["title"]) in titles:
+                    yield paper
+        except (subprocess.CalledProcessError, ET.ParseError, ValueError, AttributeError):
+            print("::warning::Could not retrieve additional open copies")
 
 
 def matches(terms, text):
@@ -85,48 +109,52 @@ def evaluate(paper, track, day):
     age = (day - dt.date.fromisoformat(paper["published"])).days
     if age < 0:
         return None
-    score = 5 * bool(matches(track["terms"], title)) + min(len(terms), 4)
-    score += 4 * bool(projects) + 6 / (1 + age / 10)
-    score += 2 * bool(re.search(r"\d[%]|outperform|ablation|user study", paper["abstract"], re.I))
-    score += bool(re.search(r"\bintroduce|propose|first\b", combined))
-    if track["id"] == "agents" and matches(["agent", "agentic"], title):
-        score += 3
-    if track["id"] == "human" and matches(["human ai collaboration", "human agent collaboration"], title):
-        score += 3
-    if track["id"] == "vision" and matches(["vlm", "multimodal", "visual", "image", "upcycling"], title):
-        score += 3
+    # These are abstract-level signals, not assessments of scientific quality.
+    relevance = 10 + min(10, 5 * len(terms)) + 8 * bool(matches(track["terms"], title)) + 7 * bool(projects)
+    novelty = 8 * bool(re.search(r"\b(introduce|propose|novel|new|first)\b", combined))
+    novelty += 6 * bool(re.search(r"\b(release|open source|dataset|benchmark|code is available)\b", combined))
+    novelty += 6 * bool(re.search(r"\b(outperform\w*|improv\w*|reduc\w*|generaliz\w*)\b", combined))
+    rigor = 5 * bool(re.search(r"\b(baselines?|compared|comparison|control group)\b", combined))
+    rigor += 5 * bool(re.search(r"\b(ablations?|user stud\w+|human evaluat\w*|confidence interval|experiments?)\b", combined))
+    rigor += 5 * bool(re.search(r"\d+(?:\.\d+)?\s*(?:%|points|participants|models|datasets|tasks|benchmarks)", paper["abstract"], re.I))
+    score = relevance + novelty + 20 * bool(paper.get("venue")) + rigor + 10 / (1 + age / 90)
     return score, projects, terms
 
 
 def select(pool, history, day):
-    seen = {p["id"] for issue in history for p in issue["papers"]}
-    titles = {normalize(p["title"]) for issue in history for p in issue["papers"]}
-    recent = [p["track"] for issue in history if 0 < (day - dt.date.fromisoformat(issue["date"])).days < 7
-              for p in issue["papers"]]
-    choices = []
-    for track in TRACKS:
-        for paper in pool:
+    recent = Counter(p["track"] for issue in history
+                     if 0 < (day - dt.date.fromisoformat(issue["date"])).days < 7
+                     for p in issue["papers"])
+    groups = defaultdict(list)
+    for paper in publications.merge(pool, history):
+        age = (day - dt.date.fromisoformat(paper["published"])).days
+        status = "accepted" if paper.get("venue") else "recent" if age <= 30 else "older"
+        for track in TRACKS:
             rank = evaluate(paper, track, day)
             if rank:
                 score, projects, terms = rank
                 candidate = dict(paper, track=track["id"], projects=projects, matches=terms)
-                choices.append((score, candidate))
-    chosen = []
-    while len(chosen) < 4:
-        eligible = [(score, p) for score, p in choices
-                    if p["id"] not in seen and normalize(p["title"]) not in titles]
-        if not eligible:
-            raise ValueError("Fewer than four distinct matches. Keeping the last complete edition.")
-        def priority(item):
-            score, candidate = item
-            track = candidate["track"]
-            count = sum(p["track"] == track for p in chosen)
-            return -max(0, count + recent.count(track) - 6), -count, score, candidate["id"]
-        score, paper = max(eligible, key=priority)
-        chosen.append(paper)
-        seen.add(paper["id"])
-        titles.add(normalize(paper["title"]))
-    return chosen
+                groups[track["id"], status].append((score, status, candidate))
+
+    # Only four papers can be selected, so no fifth choice in the same group
+    # can beat all four alternatives, even if three fill other tracks.
+    choices = []
+    for group in groups.values():
+        choices.extend(sorted(group, key=lambda item: (-item[0], item[2]["id"]))[:4])
+
+    def priority(bundle):
+        counts = Counter(p["track"] for _, _, p in bundle)
+        balance = sum(max(0, recent[t] + counts[t] - 7) for t in counts)
+        statuses = Counter(status for _, status, _ in bundle)
+        mix = min(2, statuses["accepted"]) + min(1, statuses["recent"])
+        return len(counts), mix, -balance, sum(score for score, _, _ in bundle)
+
+    bundles = (bundle for bundle in itertools.combinations(choices, 4)
+               if len({p["id"] for _, _, p in bundle}) == 4)
+    best = max(bundles, key=priority, default=None)
+    if best is None:
+        raise ValueError("Fewer than four distinct matches. Keeping the last complete edition.")
+    return [p for _, _, p in sorted(best, key=lambda item: -item[0])]
 
 
 def today():
@@ -208,7 +236,8 @@ def generate(day, pool, past, use_model):
         code = re.search(r"https://github\.com/[\w.-]+/[\w.-]+", paper["abstract"])
         if code:
             paper["code"] = code.group().rstrip(".")
-        print(paper["track"], paper["id"], paper["source"], paper["title"], flush=True)
+        print(paper["track"], paper["id"], paper.get("venue", "arXiv preprint"),
+              paper["source"], paper["title"], flush=True)
     return {"date": day.isoformat(), "papers": papers}
 
 
@@ -218,7 +247,15 @@ def run(day, dry_run=False):
     if output.exists() and not dry_run:
         print("This edition already exists.")
         return
-    issue = generate(day, discover(), history(), os.getenv("USE_OLLAMA") == "1")
+    pool = discover()
+    records = list(publications.papers(day, TRACKS))
+    pool.extend(records)
+    pool.extend(open_copies([p for p in records if not p.get("abstract")]))
+    past = history()
+    # OpenReview can prompt for browser verification on direct PDF links.
+    shortlist = select(pool, past, day)
+    pool.extend(open_copies([p for p in shortlist if not p.get("version")]))
+    issue = generate(day, pool, past, os.getenv("USE_OLLAMA") == "1")
     if dry_run:
         print("Preview only, no changes saved.")
         return

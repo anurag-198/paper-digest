@@ -71,7 +71,16 @@ p { color:var(--soft); margin:14px 0; overflow-wrap:anywhere }
 article p { margin-bottom:22px; line-height:1.58; font-size:15.5px }
 .actions { width:100%; margin-top:auto; padding-top:16px; border-top:1px solid var(--line); gap:18px; font-size:14px }
 .actions button, .actions a, .links a, .tools button { gap:7px; font-weight:600; min-height:28px }
-.actions a { margin-left:auto; color:var(--soft); gap:5px }
+.actions a { color:var(--soft); gap:5px }
+.actions [data-zotero] { margin-left:auto; color:var(--soft) }
+[data-zotero] b { color:#bd303a; font:bold 16px Georgia,serif }
+.actions [data-zotero]:hover { color:var(--blue) }
+.venue { display:inline-flex; vertical-align:middle; margin:0 }
+.venue a { display:inline-flex; align-items:center; gap:3px; border-radius:6px; color:var(--blue); font-size:12px; padding:3px 7px; background:var(--hover); font-weight:600; min-height:24px }
+.venue svg { width:13px; height:13px }
+.venue a:hover { text-decoration:underline }
+.meta { display:flex; align-items:center; flex-wrap:wrap; gap:4px; overflow-wrap:anywhere }
+.meta .venue { margin-left:0 }
 .primary, .read, .links a, summary, main>p a { color:var(--blue) }
 .primary:hover, .links a:hover, main>p a:hover { text-decoration:underline }
 .actions a svg, .links svg { width:15px; height:15px }
@@ -98,10 +107,18 @@ summary { cursor:pointer; margin:20px 0 10px; font-size:14px }
 details p { font-size:14px }
 .tools { border-top:1px solid var(--line); padding-top:21px; gap:10px; margin-bottom:10px }
 .tools button { font-size:14px; border-radius:9px; padding:10px 15px; border:1px solid var(--line) }
-.tools button:first-child { background:var(--blue); color:var(--surface) }
+.tools [data-copy], .tools [data-share] { background:var(--blue); color:var(--surface) }
+dialog .row h2 { margin:0; width:auto; flex:1 }
+.paper-name { border-bottom:1px solid var(--line); padding:10px 0 18px; font-weight:600 }
+.save-tools { border:0; padding:0; margin:12px 0 22px; gap:16px }
+.save-tools a, dialog p a { display:inline-flex; align-items:center; gap:4px; font-weight:600; font-size:14px; color:var(--blue) }
+.save-tools a:hover, dialog p a:hover { text-decoration:underline }
+.save-tools a svg, dialog p a svg { width:15px }
 textarea { width:100%; height:180px }
 #notice:not(:empty) { position:fixed; bottom:30px; background:var(--ink); color:var(--surface); padding:12px 22px; left:50%; transform:translateX(-50%); border-radius:10px; white-space:nowrap; box-shadow:0 4px 30px #0002 }
 @media(max-width:940px) {
+  .actions { gap:10px; font-size:13px }
+  .actions .read { font-size:0; gap:0 }
   .wrap { width:94% }
   nav { gap:20px; margin-right:6px }
   article { padding:21px }
@@ -129,7 +146,9 @@ textarea { width:100%; height:180px }
   article { padding:20px 19px 15px }
   article p { font-size:15px; margin:12px 0 16px }
   h2 { margin:14px 0 8px }
-  .actions { padding-top:10px }
+  .actions { padding-top:10px; gap:10px; font-size:13px }
+  .actions button, .actions a { gap:4px }
+  .actions .read { font-size:0; gap:0 }
   .actions a,.actions button { min-height:36px }
   .inside { padding:22px 18px }
   dialog h2 { font-size:25px }
@@ -145,6 +164,9 @@ textarea { width:100%; height:180px }
   .row { flex-wrap:wrap }
 }
 @media(max-width:366px) {
+  .actions { gap:5px }
+  .actions [data-zotero] b { display:none }
+  .actions .primary svg { display:none }
   .pick { font-size:0; gap:0 }
   .row { gap:5px }
   .inside { padding:18px 12px }
