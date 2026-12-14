@@ -61,7 +61,7 @@ function drawOrbit() {
     }
     ctx.restore();
   }
-  const edge = mobile ? -118 : -Math.min(630,(w-370)/scale - 258);
+  const edge = mobile ? -118 : -Math.min(630,(w-318)/scale - 258);
   for(let i=0;i<190;i++) {
     ctx.globalAlpha=.23+rand()*.62;
     dot(edge+rand()*(265-edge), rand()*206-103, .25+rand()*.78);
@@ -88,7 +88,7 @@ function drawOrbit() {
   orbit(219,57,-.26,true);
   ctx.restore();
   if(!mobile) {
-    sphere(-292,45,15,.56);
+    if (edge < -292) sphere(-292,45,15,.56);
     dot(-195,91,4);
     dot(-164,-17,4.5);
     sphere(190,-77,10,.4);
