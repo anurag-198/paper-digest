@@ -30,7 +30,7 @@ jobs:
         with:
           ref: ${{ inputs.preview && github.sha || 'main' }}
       - name: Test selection and edition compatibility
-        run: python3 -m unittest discover -s tests -v
+        run: python3 -m unittest discover -s tests -v -b
       - name: Check for an existing Sydney edition
         id: edition
         run: |
