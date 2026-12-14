@@ -1,0 +1,79 @@
+name: Daily digest
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '52 6,8 * * *'
+      timezone: Australia/Sydney
+  workflow_dispatch:
+    inputs:
+      preview:
+        description: Test fresh picks without changing the published edition
+        type: boolean
+        default: false
+
+concurrency:
+  group: paper-orbit
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 24
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - name: Check for an existing Sydney edition
+        id: edition
+        run: |
+          if [ ! -f "editions/$(TZ=Australia/Sydney date +%F).json" ] || [ "${{ inputs.preview }}" = true ]; then
+            echo 'needed=true' >> "$GITHUB_OUTPUT"
+          fi
+      - name: Load local summarizer
+        if: steps.edition.outputs.needed
+        timeout-minutes: 6
+        continue-on-error: true
+        run: |
+          docker run -d --name briefs -p 127.0.0.1:11434:11434 ollama/ollama:latest
+          curl --retry 6 --retry-connrefused -fsS http://127.0.0.1:11434/api/version
+          docker exec briefs ollama pull qwen2.5:3b > /dev/null 2>&1
+          echo 'USE_OLLAMA=1' >> "$GITHUB_ENV"
+      - name: Select four new papers
+        if: steps.edition.outputs.needed
+        run: python3 digest.py ${{ inputs.preview && '--dry-run' || '' }}
+      - name: Build portable website
+        run: python3 build.py
+      - name: Store the finished edition
+        if: steps.edition.outputs.needed && !inputs.preview
+        run: |
+          git add editions
+          if ! git diff --cached --quiet; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git commit -m "Publish daily paper selection"
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-pages-artifact@v4
+        if: ${{ !inputs.preview }}
+        with:
+          path: dist
+  publish:
+    needs: build
+    if: ${{ !inputs.preview }}
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment

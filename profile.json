@@ -1,0 +1,50 @@
+{
+  "tracks": [
+    {
+      "id": "vision",
+      "name": "Multimodal reasoning",
+      "description": "How efficiently can a model combine visual and textual evidence across images, hops and turns?",
+      "queries": ["multi-image", "visual token pruning", "multi-turn multimodal", "sparse upcycling", "multi-hop reasoning", "multimodal reasoning"],
+      "terms": ["multi image", "multiple images", "visual token", "multi turn", "multi hop", "reasoning", "upcycling", "mixture of experts", "efficiency"],
+      "context": ["vlm", "vision language", "multimodal", "llm", "language model", "visual reasoning", "mllm"],
+      "check": "Do the gains survive an equal compute budget and a change of benchmark?",
+      "experiment": "Compare accuracy and latency at a fixed token budget, then repeat with the most informative image or text passage removed."
+    },
+    {
+      "id": "agents",
+      "name": "Agent evaluation",
+      "description": "Where do agents fail in longer tasks, and how well can benchmarks measure recovery?",
+      "queries": ["agent evaluation", "evaluating agents", "agent benchmark", "evaluating language agents", "agentic benchmark", "benchmarking agents"],
+      "terms": ["benchmark", "agent evaluation", "evaluating agents", "evaluate agents", "agentic evaluation", "failure analysis", "evaluation framework"],
+      "context": ["agent"],
+      "check": "Can the evaluator distinguish a lucky final answer from a reliable sequence of actions?",
+      "experiment": "Insert one incorrect observation mid-task and measure how often the agent recovers, alongside final success."
+    },
+    {
+      "id": "human",
+      "name": "Human–AI collaboration",
+      "description": "When should an agent ask for help, and how do corrections affect human effort and final outcomes?",
+      "queries": ["human-AI collaboration", "human-agent collaboration", "human-AI interaction", "human-AI teams", "human intervention", "mixed-initiative"],
+      "terms": ["human ai", "human agent", "human intervention", "human collaboration", "mixed initiative", "human in the loop", "user study"],
+      "context": ["agent", "assistant", "human ai", "human agent", "language model", "llm"],
+      "check": "Were real users involved, and did the study measure how much time or attention they spent?",
+      "experiment": "Compare asking one clarifying question with acting immediately. Record user effort, corrections and final task success."
+    },
+    {
+      "id": "improve",
+      "name": "Self-improvement",
+      "description": "Can a model improve its own feedback, training data or learning process across successive iterations?",
+      "queries": ["self-improvement", "self-evolving", "self-improving", "recursive self-improvement", "iterative self-training"],
+      "terms": ["self improvement", "self improving", "self evolving", "self evolution", "iterative self training", "recursive improvement"],
+      "context": ["agent", "language model", "llm", "multimodal", "reasoning"],
+      "check": "Are gains measured on unseen tasks with an evaluator independent of the improvement loop?",
+      "experiment": "Freeze the evaluation set and compare three rounds of self-generated feedback with a fixed-feedback baseline at equal cost."
+    }
+  ],
+  "projects": [
+    {"name":"Efficient multi-image reasoning", "terms":["multi image", "multiple images", "visual token pruning", "visual token compression"]},
+    {"name":"Converting pretrained LLMs and VLMs to MoE", "terms":["upcycling", "dense to sparse", "dense to moe", "moefication"]},
+    {"name":"Multi-hop understanding", "terms":["multi hop", "multihop", "cross document"]},
+    {"name":"Multi-turn understanding", "terms":["multi turn", "multiturn", "conversation history"]}
+  ]
+}

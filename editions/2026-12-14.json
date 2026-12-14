@@ -1,0 +1,119 @@
+{
+  "date": "2026-12-14",
+  "papers": [
+    {
+      "id": "2612.13699",
+      "version": "2612.13699v1",
+      "title": "TWMI-Bench: Benchmarking Active Visual Agents across Multiple Images",
+      "authors": [
+        "Xiaoyu Liu",
+        "Yongdong Luo",
+        "Yuhao Chen",
+        "YiFan Zhang",
+        "Minghua Wu",
+        "Xiawu Zheng",
+        "Yibo Hu",
+        "Meiguang Jin",
+        "Chaoyou Fu"
+      ],
+      "published": "2026-12-08",
+      "abstract": "Multimodal large language models are evolving from passive visual perceivers into active visual agents that transform images with tools or code, a paradigm known as Think-with-Images (TWI). However, existing evaluations largely center on a single focal image, use small fixed tool inventories, and provide rigid process supervision, leaving coordinated visual operations across images largely untested. We introduce TWMI-Bench, a benchmark for Think-with-Multiple-Images (TWMI). It contains 1,349 human-verified tasks across eight capability categories, stratified by three difficulty levels and strong versus weak inter-image dependencies. We evaluate ten representative MLLMs under four protocols: Direct, Tool, Tool Search, and Code. The tool-based protocols expose 61 single- and multi-image visual tools. Beyond final-answer accuracy, our flexible process-level evaluation measures trajectory intent, step correctness, and tool-use efficiency while accommodating equivalent operations and valid execution orders. Results reveal a substantial capability gap: the strongest model reaches only 62.86% accuracy, while specialized TWI models remain below 29%. Tool access is not uniformly beneficial, improving GPT-5.4 Thinking by 11.16 percentage points but reducing Thyme by 4.92 points. Moreover, most models severely underuse multi-image tools relative to expert trajectories, and higher-quality trajectories consistently align with better final-answer accuracy. Together, these findings show that effective TWMI depends not on tool access alone, but on an agent's ability to select and coordinate appropriate visual operations across images. Code is available at https://github.com/lxysl/TWMI-Bench.",
+      "track": "vision",
+      "summary": "Giving a model more visual tools can help or hurt. Across 1,349 tasks, even the strongest model answered just 62.86% correctly.",
+      "result": "With tool access, GPT-5.4 Thinking gained 11.16 percentage points while Thyme lost 4.92. The authors also scored each step for intent, correctness and efficiency.",
+      "why": "The benchmark separates questions that require strong connections across images from those with weaker dependencies. That gives you a way to measure what pruning costs.",
+      "check": "Check whether the tools help most on tasks that genuinely require multiple images, and how many calls each model uses.",
+      "experiment": "Compare a global token budget with a minimum budget per image. Break down accuracy and tool calls by inter-image dependency.",
+      "top": true,
+      "source": "editorial",
+      "projects": [
+        "Efficient multi-image reasoning"
+      ],
+      "code": "https://github.com/lxysl/TWMI-Bench"
+    },
+    {
+      "id": "2612.18117",
+      "version": "2612.18117v1",
+      "title": "Beyond Recall: A Fine-Grained Multimodal Benchmark for Agent Memory across Images, Videos, and Documents",
+      "authors": [
+        "Chenyu Wang",
+        "Junkai Chen",
+        "Zhongkai Xue",
+        "Zhetao Guo",
+        "Shu Wu"
+      ],
+      "published": "2026-12-11",
+      "abstract": "Existing agent-memory benchmarks test factual recall from text, while multimodal benchmarks place visual evidence in a single turn or short context. They rarely distribute multimodal evidence across sessions occurring at different times, and their broad task categories make it difficult to evaluate specific memory abilities. We introduce Beyond Recall, a fine-grained benchmark for long-term agent memory containing 1,865 unique images, 85 multi-page PDF documents, and 314 videos. We organize the benchmark into 11 tasks across three dimensions: retrieval, reasoning, and management. Its questions require task-relevant multimodal evidence, reducing the chance of answering them from text alone. We construct the benchmark through a human-in-the-loop pipeline. Human experts create evidence, distractors, questions, and answers from real-world multimodal materials, while language models summarize topics and adapt context from open-source datasets into multi-session conversations. Human reviewers then check the resulting examples for evidence grounding, consistency, ambiguity, and answer leakage. Beyond Recall contains 1,163 long-term conversation trajectories, 1,269 question-answer pairs, and 23,775 timestamped sessions. We evaluate agent-memory frameworks, retrieval-augmented pipelines, and full-context baselines under a unified protocol. Performance varies greatly across memory abilities, and no single method performs best on all tasks. Across the evaluated retrieval and memory systems, complete evidence access averages 70.0%, yet average answer accuracy on these cases is only 40.7%. Together with our error analysis, this gap shows that current systems still struggle to use multimodal evidence effectively and combine information across sessions.",
+      "track": "agents",
+      "summary": "Agents often found all the evidence they needed across sessions. Even then, their answers were correct only 40.7% of the time on average.",
+      "result": "Across 23,775 sessions, the evaluated retrieval and memory systems had complete evidence access in 70.0% of cases on average. Performance varied across the 11 memory tasks.",
+      "why": "You can adapt this split to distinguish failures to remember an earlier image from failures to reason over it during a later turn.",
+      "check": "Look for how the authors define complete evidence access and whether the gap varies between images, videos and documents.",
+      "experiment": "Give the model the correct previous turns and images, then compare its accuracy with the same model using retrieved history.",
+      "top": false,
+      "source": "editorial",
+      "projects": [
+        "Multi-hop understanding",
+        "Multi-turn understanding"
+      ]
+    },
+    {
+      "id": "2612.18539",
+      "version": "2612.18539v1",
+      "title": "Less Effort, More Gains: Back-Briefing for Efficient Human-AI Collaboration",
+      "authors": [
+        "Hongyong Zeng",
+        "Ante Wang",
+        "Yaoxiang Wang",
+        "Yujie Lin",
+        "Jingyao Liu",
+        "Hongyao Tu",
+        "Derek F. Wong",
+        "Jinsong Su",
+        "Shuangyuan Yang"
+      ],
+      "published": "2026-12-11",
+      "abstract": "With the development of LLMs, human-AI collaboration has become ubiquitous, now predominantly occurring through text-based chat interfaces. However, because AI interaction dynamics differ fundamentally from human communication, optimal collaboration paradigms remain under-explored. This paper examines two dominant paradigms, direct answering and proactive questioning, revealing that both introduce distinct interaction inefficiencies. Users are frequently forced to either meticulously verify task completion states or navigate unhelpful conversational turns. To bridge this gap, we introduce Back-Briefing, a paradigm that delivers answers alongside a concise task brief. This brief allows users to instantly gauge progress toward task completion, bypassing exhaustive reading and redundant questioning. To automate evaluation, we develop a decision-aware user simulation framework that mirrors human information processing: skimming the brief before deciding whether to read the full response. We use this simulator to construct interaction trajectories and verify efficiency, subsequently optimizing the underlying model via Rejection Fine-Tuning (RFT) and Direct Preference Optimization (DPO). Evaluating on two typical collaborative tasks, coding and document editing, we show that Back-Briefing simultaneously maximizes task performance and minimizes user effort. Finally, a comprehensive human study confirms its substantial utility for real users.",
+      "track": "human",
+      "summary": "A brief progress report alongside an AI answer helped users check what the agent had done in coding and document editing tasks.",
+      "result": "The authors report higher task performance and lower effort with back-briefing than with direct answers or proactive questions. They evaluated simulated interactions and ran a human study.",
+      "why": "A short account of which instructions an agent followed could help a user spot a constraint it forgot several turns ago.",
+      "check": "Check how the human study measured effort and whether people spotted errors when the progress report sounded convincing.",
+      "experiment": "Show half the participants a checklist of completed instructions after each edit. Compare missed constraints and time spent verifying the result.",
+      "top": false,
+      "source": "editorial",
+      "projects": [
+        "Multi-turn understanding"
+      ]
+    },
+    {
+      "id": "2612.12962",
+      "version": "2612.12962v1",
+      "title": "CAMEL: Capability-Aware Motif Self-Evolution for Video LLMs",
+      "authors": [
+        "Yuchen Sun",
+        "Siyuan Cheng",
+        "Shi-Zhe Chen",
+        "Yixin Qin",
+        "Yifan Wang",
+        "Jinwen Luo",
+        "Bozhong Tian",
+        "Zheng Wei",
+        "Wei Xi"
+      ],
+      "published": "2026-12-08",
+      "abstract": "Recursive self-improvement (RSI) offers a promising paradigm for advancing video large language models (Video LLMs) through iterative task generation and self-training. However, self-generated supervision and sample-level feedback provide limited insight into the spatio-temporal reasoning structures underlying capability deficits, risking the reinforcement of familiar reasoning patterns rather than the development of underrepresented capabilities. To address this, we propose CAMEL, a capability-aware motif self-evolution framework that unifies task construction and capability diagnosis through shared spatio-temporal graph motifs. CAMEL constructs a hierarchical spatio-temporal knowledge graph and employs typed motifs to guide multi-hop task construction and fine-grained capability assessment. Motif-wise diagnosis directs supervision toward underdeveloped reasoning structures, while zero-frame blind probing filters language-prior shortcuts. Experiments across up to five recursive rounds, three model scales, and five long-video benchmarks show that CAMEL improves overall full-benchmark and shortcut-filtered Video-Oasis averages over the base models and prior self-evolution baselines. Under a matched 32-frame input budget on Qwen3-VL-8B, CAMEL outperforms Video-Zero and VisPlay across all five rounds, reaching peak gains of +0.57pp on the full-benchmark average and +1.30pp on the Video-Oasis average over the base model.",
+      "track": "improve",
+      "summary": "CAMEL finds weak spots in video reasoning and generates new multi-hop tasks to target them over successive training rounds.",
+      "result": "At 32 frames per input, Qwen3-VL-8B gained up to 0.57 percentage points over the base model on the full benchmark average and 1.30 points on Video-Oasis.",
+      "why": "The method links weaknesses to patterns in a graph of events. A similar diagnosis could guide the next batch of multi-image questions.",
+      "check": "Compare the peak improvement with the final round. Check how much survives when questions answerable without video are removed.",
+      "experiment": "Group missed questions by the visual relationship they require. Generate extra examples for the weakest group and compare against uniform sampling.",
+      "top": false,
+      "source": "editorial",
+      "projects": [
+        "Multi-hop understanding"
+      ]
+    }
+  ]
+}
