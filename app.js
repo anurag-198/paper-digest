@@ -153,7 +153,8 @@ function render() {
     main.insertAdjacentHTML('beforeend', `<div class="grid">${profile.tracks.map(t =>
       `<article>${tag(t.id)}<p>${esc(t.description)}</p></article>`).join('')}</div>
       <h3>Active projects</h3><ul>${profile.projects.map(p=>`<li>${esc(p.name)}</li>`).join('')}</ul>
-      <p>Each edition aims for two verified publications, a recent arXiv preprint and the best remaining match across the four tracks. Venue badges link to publication records. An arXiv badge identifies the version we found. The site owner can edit the research profile in ${window.digest.repository ? link(window.digest.repository + '/edit/main/profile.json', 'profile.json') : 'profile.json'}.</p>`);
+      <p>Each four-paper edition aims for three verified publications and favors a recent arXiv preprint for the fourth pick. When fewer accepted papers qualify, other relevant papers fill the edition. Venue badges link to publication records.</p>
+      <p>Nomic embeddings match papers to your research tracks. Qwen3.5-4B reranks up to 24 candidates. Verified publication contributes 30% of the ranking score. The site owner can edit the research profile in ${window.digest.repository ? link(window.digest.repository + '/edit/main/profile.json', 'profile.json') : 'profile.json'}.</p>`);
   } else {
     if (page !== 'today') {
       main.insertAdjacentHTML('beforeend', `<div class="filters"><label>${icon('search')}<input aria-label="Search papers" type="search" placeholder="Search papers"></label>

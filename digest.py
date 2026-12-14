@@ -1,4 +1,4 @@
-"""Build an edition from arXiv and verified publications, with optional local Ollama summaries."""
+"""Select and summarize four daily papers from arXiv and verified publications."""
 import argparse
 import datetime as dt
 import itertools
@@ -10,9 +10,11 @@ import time
 import urllib.parse
 import xml.etree.ElementTree as ET
 from collections import Counter, defaultdict
+from dataclasses import dataclass, replace
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import models
 import publications
 from briefs import make_brief, connect, validate_edition
 from publications import normalize
@@ -22,6 +24,10 @@ PROFILE = json.loads((ROOT / "profile.json").read_text())
 TRACKS = PROFILE["tracks"]
 ARCHIVE = ROOT / "editions"
 SYDNEY = ZoneInfo("Australia/Sydney")
+SHORTLIST_SIZE = 24
+PUBLICATION_POINTS = 30
+ACCEPTED_TARGET = 3
+SEMANTIC_MATCH = 0.65
 
 
 def parse_feed(xml):
@@ -99,11 +105,12 @@ def matches(terms, text):
     return [term for term in terms if re.search(r"\b" + re.escape(term) + r"s?\b", text)]
 
 
-def evaluate(paper, track, day):
+def evaluate(paper, track, day, similarity=None, best_semantic_match=False):
     title = normalize(paper["title"])
     combined = title + " " + normalize(paper["abstract"])
     terms = matches(track["terms"], combined)
-    if not terms or not matches(track["context"], combined):
+    lexical_match = terms and matches(track["context"], combined)
+    if not lexical_match and not best_semantic_match:
         return None
     projects = [p["name"] for p in PROFILE["projects"] if matches(p["terms"], combined)]
     age = (day - dt.date.fromisoformat(paper["published"])).days
@@ -117,44 +124,113 @@ def evaluate(paper, track, day):
     rigor = 5 * bool(re.search(r"\b(baselines?|compared|comparison|control group)\b", combined))
     rigor += 5 * bool(re.search(r"\b(ablations?|user stud\w+|human evaluat\w*|confidence interval|experiments?)\b", combined))
     rigor += 5 * bool(re.search(r"\d+(?:\.\d+)?\s*(?:%|points|participants|models|datasets|tasks|benchmarks)", paper["abstract"], re.I))
-    score = relevance + novelty + 20 * bool(paper.get("venue")) + rigor + 10 / (1 + age / 90)
-    return score, projects, terms
+    merit = (relevance + novelty + rigor + 10 / (1 + age / 90)) / 80
+    if similarity is not None:
+        merit = 0.65 * merit + 0.35 * similarity
+    return merit, projects, terms
 
 
-def select(pool, history, day):
-    recent = Counter(p["track"] for issue in history
-                     if 0 < (day - dt.date.fromisoformat(issue["date"])).days < 7
-                     for p in issue["papers"])
+@dataclass
+class Candidate:
+    paper: dict
+    status: str
+    merit: float
+
+    @property
+    def score(self):
+        return (100 - PUBLICATION_POINTS) * self.merit + PUBLICATION_POINTS * (self.status == "accepted")
+
+
+def best_four(ranked, recent):
     groups = defaultdict(list)
-    for paper in publications.merge(pool, history):
-        age = (day - dt.date.fromisoformat(paper["published"])).days
-        status = "accepted" if paper.get("venue") else "recent" if age <= 30 else "older"
-        for track in TRACKS:
-            rank = evaluate(paper, track, day)
-            if rank:
-                score, projects, terms = rank
-                candidate = dict(paper, track=track["id"], projects=projects, matches=terms)
-                groups[track["id"], status].append((score, status, candidate))
+    for c in ranked:
+        groups[c.paper["track"], c.status].append(c)
 
     # Only four papers can be selected, so no fifth choice in the same group
     # can beat all four alternatives, even if three fill other tracks.
     choices = []
     for group in groups.values():
-        choices.extend(sorted(group, key=lambda item: (-item[0], item[2]["id"]))[:4])
+        choices.extend(group[:4])
 
     def priority(bundle):
-        counts = Counter(p["track"] for _, _, p in bundle)
+        counts = Counter(c.paper["track"] for c in bundle)
         balance = sum(max(0, recent[t] + counts[t] - 7) for t in counts)
-        statuses = Counter(status for _, status, _ in bundle)
-        mix = min(2, statuses["accepted"]) + min(1, statuses["recent"])
-        return len(counts), mix, -balance, sum(score for score, _, _ in bundle)
+        statuses = Counter(c.status for c in bundle)
+        return (min(ACCEPTED_TARGET, statuses["accepted"]), len(counts), min(1, statuses["recent"]),
+                -balance, sum(c.score for c in bundle))
 
     bundles = (bundle for bundle in itertools.combinations(choices, 4)
-               if len({p["id"] for _, _, p in bundle}) == 4)
+               if len({c.paper["id"] for c in bundle}) == 4)
     best = max(bundles, key=priority, default=None)
     if best is None:
         raise ValueError("Fewer than four distinct matches. Keeping the last complete edition.")
-    return [p for _, _, p in sorted(best, key=lambda item: -item[0])]
+    return sorted(best, key=rank_order)
+
+
+def rank_order(candidate):
+    return -candidate.score, candidate.paper["id"], candidate.paper["track"]
+
+
+def shortlist(ranked, seed):
+    # Retain a feasible edition and alternatives for each track and source before filling by score.
+    papers = {c.paper["id"]: c.paper for c in seed}
+    represented = set()
+    for c in ranked:
+        group = (c.paper["track"], c.status)
+        if group not in represented:
+            papers.setdefault(c.paper["id"], c.paper)
+            represented.add(group)
+    for c in ranked:
+        if len(papers) >= SHORTLIST_SIZE:
+            break
+        papers.setdefault(c.paper["id"], c.paper)
+    return list(papers.values())[:SHORTLIST_SIZE]
+
+
+def select(pool, history, day, use_model=False, strict=False):
+    recent = Counter(p["track"] for issue in history
+                     if 0 < (day - dt.date.fromisoformat(issue["date"])).days < 7
+                     for p in issue["papers"])
+    eligible = [p for p in publications.merge(pool, history) if p["published"] <= day.isoformat()]
+    similarities = {}
+    if use_model and eligible:
+        try:
+            similarities = models.similarities(eligible, TRACKS)
+        except models.MODEL_ERRORS as error:
+            if strict:
+                raise
+            print(f"::warning::Semantic embeddings unavailable, using lexical matches ({error})")
+    ranked = []
+    for paper in eligible:
+        age = (day - dt.date.fromisoformat(paper["published"])).days
+        status = "accepted" if paper.get("venue") else "recent" if age <= 30 else "older"
+        scores = similarities.get(paper["id"], {})
+        best = max(scores, key=scores.get) if scores else None
+        for track in TRACKS:
+            similarity = scores.get(track["id"])
+            strong_match = track["id"] == best and similarity >= SEMANTIC_MATCH
+            fit = evaluate(paper, track, day, similarity, strong_match)
+            if fit:
+                merit, projects, terms = fit
+                ranked.append(Candidate(dict(paper, track=track["id"], projects=projects, matches=terms),
+                                        status, merit))
+    ranked.sort(key=rank_order)
+    picks = best_four(ranked, recent)
+    if use_model:
+        papers = shortlist(ranked, picks)
+        try:
+            scores = models.rerank(papers, PROFILE)
+        except models.MODEL_ERRORS as error:
+            if strict:
+                raise
+            print(f"::warning::LLM reranking unavailable, using retrieval scores ({error})")
+        else:
+            final = [replace(c, merit=(c.merit + scores[c.paper["id"]]) / 2)
+                     for c in ranked if c.paper["id"] in scores]
+            picks = best_four(sorted(final, key=rank_order), recent)
+    print(f"Selected {sum(c.status == 'accepted' for c in picks)} verified publications "
+          f"out of four papers (target {ACCEPTED_TARGET}).", flush=True)
+    return [c.paper for c in picks]
 
 
 def today():
@@ -165,8 +241,12 @@ def history():
     return [json.loads(path.read_text()) for path in sorted(ARCHIVE.glob("*.json"), reverse=True)]
 
 
-def generate(day, pool, past, use_model):
-    papers = select(pool, past, day)
+def generate(day, pool, past, use_model, strict=False, enrich=False):
+    papers = select(pool, past, day, use_model, strict)
+    if enrich:
+        # Attach open copies after ranking so the models run once per edition.
+        copies = open_copies([p for p in papers if not p.get("version")])
+        papers = publications.merge(itertools.chain(papers, copies), [])
     for index, paper in enumerate(papers):
         track = next(t for t in TRACKS if t["id"] == paper["track"])
         brief = make_brief(paper, track, use_model)
@@ -193,10 +273,7 @@ def run(day, dry_run=False):
     pool.extend(records)
     pool.extend(open_copies([p for p in records if not p.get("abstract")]))
     past = history()
-    # OpenReview can prompt for browser verification on direct PDF links.
-    shortlist = select(pool, past, day)
-    pool.extend(open_copies([p for p in shortlist if not p.get("version")]))
-    issue = generate(day, pool, past, os.getenv("USE_OLLAMA") == "1")
+    issue = generate(day, pool, past, os.getenv("USE_OLLAMA") == "1", strict=dry_run, enrich=True)
     if dry_run:
         for paper in issue["papers"]:
             preview = {key: paper[key] for key in ("gap", "approach", "result")}

@@ -22,29 +22,36 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 24
+    timeout-minutes: 60
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@v6
         with:
           ref: ${{ inputs.preview && github.sha || 'main' }}
+      - name: Test selection and edition compatibility
+        run: python3 -m unittest discover -s tests -v
       - name: Check for an existing Sydney edition
         id: edition
         run: |
           if [ ! -f "editions/$(TZ=Australia/Sydney date +%F).json" ] || [ "${{ inputs.preview }}" = true ]; then
             echo 'needed=true' >> "$GITHUB_OUTPUT"
           fi
-      - name: Load local summarizer
+      - name: Load Qwen and Nomic models
         if: steps.edition.outputs.needed
-        timeout-minutes: 6
+        timeout-minutes: 12
         continue-on-error: ${{ !inputs.preview }}
         run: |
           docker run -d --name briefs -p 127.0.0.1:11434:11434 ollama/ollama@sha256:d7edb5650ebf7affccf385e66c64dd65c73bb4d49b8d56f9d1250f5873ffcc06
           curl --retry 12 --retry-delay 2 --retry-all-errors -fsS http://127.0.0.1:11434/api/version
-          curl --retry 2 --retry-all-errors --fail-with-body -sS http://127.0.0.1:11434/api/pull \
-            -d '{"model":"qwen2.5:3b","stream":false}'
           echo 'USE_OLLAMA=1' >> "$GITHUB_ENV"
+          failed=0
+          for model in $(python3 -c 'from models import CHAT_MODEL, EMBED_MODEL; print(CHAT_MODEL, EMBED_MODEL)'); do
+            curl --retry 2 --retry-all-errors --fail-with-body -sS http://127.0.0.1:11434/api/pull \
+              -d "{\"model\":\"$model\",\"stream\":false}" || failed=1
+          done
+          docker exec briefs ollama list
+          exit "$failed"
       - name: Select four new papers
         if: steps.edition.outputs.needed
         run: python3 digest.py ${{ inputs.preview && '--dry-run' || '' }}
