@@ -80,13 +80,20 @@ function bookmark(p) {
   const label = active ? 'Remove from saved' : 'Save paper';
   return `<button data-save="${p.id}" class="icon-button bookmark" title="${label}" aria-label="${label}" aria-pressed="${active}">${icon('saved')}</button>`;
 }
+function highlight(text) {
+  return esc(text).replace(/\b\d+(?:\.\d+)?(?:\s*(?:percentage points?|points?|pp\b|%|×))/gi, '<strong>$&</strong>');
+}
 function card(p) {
   const authors = p.authors.length > 2 ? p.authors[0] + ' et al.' : p.authors.join(' & ');
   return `<article>
     <div class="row">${tag(p.track)}${p.top ? `<span class="pick">${icon('star')}Top pick</span>` : ''}${bookmark(p)}</div>
     <h2><button data-open="${p.id}">${esc(p.title)}</button></h2>
     <div class="meta">${esc(authors)} <span>·</span> ${date(p.published)} ${badge(p)}</div>
-    <p>${esc(p.summary)}</p>
+    <div class="overview">
+      <p class="gap"><strong>Research gap</strong> ${esc(p.gap)}</p>
+      <p><strong>Approach</strong> ${esc(p.approach)}</p>
+      <p><strong>Key result</strong> ${highlight(p.result)}</p>
+    </div>
     <div class="actions"><button class="primary" data-open="${p.id}">Read brief ${icon('arrow')}</button>
       ${read.has(p.id) ? `<span class="read">${icon('check')}Read</span>` : ''}
       ${zoteroButton(p)}
@@ -94,6 +101,18 @@ function card(p) {
   </article>`;
 }
 const grid = papers => `<div class="grid">${papers.map(card).join('')}</div>`;
+
+function synthesis(issue) {
+  const ideas = issue.synthesis;
+  if (!ideas) return '';
+  return `<section class="synthesis">
+    <h3>Connecting the dots</h3>
+    <p>${esc(ideas.connection)}</p>
+    <h4>AI-generated research question</h4>
+    <p class="question">${esc(ideas.question)}</p>
+    <p><strong>Suggested experiment</strong> ${esc(ideas.experiment)}</p>
+  </section>`;
+}
 
 function list() {
   const filter = main.querySelector('select')?.value;
@@ -103,11 +122,13 @@ function list() {
     const papers = issue.papers.filter(p => {
       if (page === 'saved' && !saved.has(p.id)) return false;
       if (filter && filter !== p.track) return false;
-      return [p.title, ...p.authors, ...p.projects, p.venue || 'arXiv preprint', p.summary, issue.date, date(issue.date, true)]
+      return [p.title, ...p.authors, ...p.projects, p.venue || 'arXiv preprint', p.gap, p.approach, p.result, issue.date, date(issue.date, true)]
         .join(' ').toLowerCase().includes(query);
     });
     if (!papers.length) return '';
-    return (page === 'today' ? '' : `<h3>${date(issue.date, true)}</h3>`) + grid(papers);
+    const heading = page === 'today' ? '' : `<h3>${date(issue.date, true)}</h3>`;
+    const complete = page !== 'saved' && !query && !filter;
+    return heading + grid(papers) + (complete ? synthesis(issue) : '');
   }).join('');
   const empty = page === 'saved' && !saved.size ? 'Tap the bookmark on any paper to save it on this device.' : 'No papers match these filters.';
   main.querySelector('#list').innerHTML = html || `<p class="empty">${empty}</p>`;
@@ -147,15 +168,32 @@ function render() {
   drawOrbit();
   window.scrollTo(0, 0);
 }
+function reportedSections(p) {
+  return [
+    ['Motivation', p.motivation], ['Research gap', p.gap], ['Problem statement', p.problem],
+    ['Approach', p.approach], ['What’s new', p.novelty], ['Key result', p.result],
+    ['Limitations', p.limitations]
+  ];
+}
+function ideasFor(p) {
+  return [['Project relevance', p.why], ['Research opportunity', p.opportunity],
+          ['Experiment to try', p.experiment]];
+}
+function renderSections(sections) {
+  return sections.map(([label, text]) =>
+    `<h4>${label}</h4><p>${label === 'Key result' ? highlight(text) : esc(text)}</p>`).join('');
+}
+function resources(p) {
+  return `<div class="links">${badge(p)}${p.record && p.version ? link(paperUrl(p),'arXiv') : ''}${pdfUrl(p) ? link(pdfUrl(p),icon('file')+'PDF') : ''}${p.code ? link(p.code,'Code') : ''}</div>`;
+}
 function brief(p) {
-
-  const sections = [['Key result', p.result], ['Why it matters', p.why], ['What to check', p.check], ['Suggested experiment', p.experiment]];
   dialog.querySelector('.inside').innerHTML = `<div class="row">${tag(p.track)}${bookmark(p)}<button class="icon-button" aria-label="Close brief" data-close>${icon('close')}</button></div>
   <h2 id="paper-title">${esc(p.title)}</h2><div class="meta">${esc(p.authors.join(', '))} · ${date(p.published)}</div>
-  <div class="links">${badge(p)}${p.record && p.version ? link(paperUrl(p),'arXiv') : ''}${pdfUrl(p) ? link(pdfUrl(p),icon('file')+'PDF') : ''}${p.code ? link(p.code,'Code') : ''}</div>
-  <p>${esc(p.summary)}</p>
-  ${sections.map(([label, text])=>`<h4>${label}</h4><p>${esc(text)}</p>`).join('')}
-  <details><summary>${p.source === 'model' ? 'AI brief based on abstract' : 'Based on abstract'} · View source</summary><p>${esc(p.abstract)}</p></details>
+  <details><summary>Based on the abstract · View source</summary><p>${esc(p.abstract)}</p></details>
+  ${renderSections(reportedSections(p))}
+  <section class="ideas"><h3>Ideas for your research</h3><small>AI-generated suggestions</small>
+  ${renderSections(ideasFor(p))}</section>
+  <h4>Resources</h4>${resources(p)}
   <div class="tools">${zoteroButton(p)}<button data-copy="${p.id}">${icon('copy')}Copy research note</button><button data-read="${p.id}"></button></div>
   <small>Paste the research note into your personal Zotero library.</small>
   <textarea aria-label="Note template" hidden readonly></textarea>`;
@@ -177,7 +215,7 @@ function zotero(p) {
     <p>On your phone, share the paper link and choose Zotero. On desktop, open the paper and click the ${link('https://www.zotero.org/download/', 'Zotero Connector')} in your browser.</p>
     <div class="tools save-tools">${canShare ? `<button data-share="${p.id}">Share paper</button>` : ''}${link(url,'Open paper')}</div>
     <h4>Add your research note</h4>
-    <p>Copy the summary, evidence to check and experiment idea. In Zotero, select the saved paper, add a note and paste.</p>
+    <p>Copy the research gap, approach, results and suggested experiment. In Zotero, select the saved paper, add a note and paste.</p>
     <div class="tools save-tools"><button data-copy="${p.id}">${icon('copy')}Copy research note</button>${link('https://www.zotero.org/mylibrary','Open Zotero Library')}</div>
     <textarea aria-label="Research note" hidden readonly></textarea>
     <button class="primary" data-open="${p.id}">Read brief</button>`;
@@ -194,11 +232,15 @@ async function sharePaper(p) {
 }
 async function copyNote(p) {
   const citation = [p.authors.join(', '), p.title, p.venue || 'arXiv preprint', date(p.published)].join(' · ');
-  const template = [citation, p.record || paperUrl(p),
-    p.record && p.version ? paperUrl(p) : '', '',
-    'Key finding', p.result, '', 'Project relevance', p.why, '',
-    'Limitations and evidence to check', p.check, '',
-    'Next experiment (suggestion)', p.experiment, '', 'My thoughts', ''].join('\n');
+  const blocks = [
+    [citation, p.record || paperUrl(p), p.record && p.version ? paperUrl(p) : '', p.code].filter(Boolean).join('\n'),
+    'Paper brief · Based on the abstract',
+    ...reportedSections(p).map(section => section.join('\n')),
+    'Ideas for your research · AI-generated suggestions',
+    ...ideasFor(p).map(section => section.join('\n')),
+    'My thoughts\n'
+  ];
+  const template = blocks.join('\n\n');
   try {
     await navigator.clipboard.writeText(template);
     dialog.querySelector('[data-copy]').innerHTML = icon('check') + 'Note copied';

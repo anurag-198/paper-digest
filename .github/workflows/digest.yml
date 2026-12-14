@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: main
+          ref: ${{ inputs.preview && github.sha || 'main' }}
       - name: Check for an existing Sydney edition
         id: edition
         run: |

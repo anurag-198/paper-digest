@@ -69,6 +69,20 @@ h2 button { display:block; width:100%; letter-spacing:inherit }
 .meta, small { color:var(--muted); font-size:13.5px }
 p { color:var(--soft); margin:14px 0; overflow-wrap:anywhere }
 article p { margin-bottom:22px; line-height:1.58; font-size:15.5px }
+.overview { margin:17px 0 20px }
+.overview p { margin:0; font-size:15px; line-height:1.5 }
+.overview p + p { margin-top:12px }
+.overview .gap { color:var(--ink) }
+.overview strong:first-child, .synthesis strong { color:var(--ink); font-weight:650; margin-right:4px }
+.overview .gap strong, .overview strong:not(:first-child), dialog p strong { color:var(--blue) }
+.synthesis { margin-top:24px; background:var(--hero); border-radius:16px; padding:clamp(20px,3vw,34px) }
+.synthesis h3, .ideas h3 { margin:0; font:600 27px/1.2 var(--serif); letter-spacing:-.03em }
+.synthesis h4 { color:var(--blue); margin-top:20px; font-size:14px }
+.synthesis p { max-width:88ch; margin:10px 0 0 }
+.synthesis .question { color:var(--ink); font:500 22px/1.3 var(--serif); margin-top:5px; max-width:70ch }
+.ideas { padding:18px; margin:22px 0; border-radius:12px; background:var(--hero) }
+.ideas h3 { font-size:22px; margin-bottom:3px }
+.ideas h4 { margin-top:14px }
 .actions { width:100%; margin-top:auto; padding-top:16px; border-top:1px solid var(--line); gap:18px; font-size:14px }
 .actions button, .actions a, .links a, .tools button { gap:7px; font-weight:600; min-height:28px }
 .actions a { color:var(--soft); gap:5px }
