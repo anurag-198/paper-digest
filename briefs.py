@@ -13,7 +13,7 @@ MISSING = "The abstract does not specify this."
 def numbers(text):
     """Compare complete magnitudes, distinguishing percentages from point gains."""
     text = re.sub(r"(?<=\d),(?=\d{3}\b)", "", text.lower().replace(r"\%", "%"))
-    text = re.sub(r"(\d)\s*(?:percentage points?|pp\b)", r"\1pp", text)
+    text = re.sub(r"(\d)[ -]*(?:percentage[ -]points?|pp\b)", r"\1pp", text)
     text = re.sub(r"(\d)\s*(?:percent\b|%)", r"\1%", text)
     return set(re.findall(r"\d+(?:\.\d+)?(?:%|pp|×)?", text))
 
@@ -33,7 +33,8 @@ def ask_model(fields, instructions, context):
         output = json.loads(json.load(response)["message"]["content"])
     if not isinstance(output, dict):
         raise ValueError("Invalid response format")
-    return output
+    return {key: " ".join(text.replace(r"\%", "%").split())
+            for key, text in output.items() if isinstance(text, str)}
 
 
 def excerpts(paper, track):
@@ -66,7 +67,21 @@ def excerpts(paper, track):
 
 def valid_text(value, limit):
     return (isinstance(value, str) and 10 <= len(value.strip()) <= 500
-            and len(value.split()) <= limit and "http" not in value.lower())
+            and len(value.split()) <= limit and "http" not in value.lower()
+            and not value.rstrip().endswith((":", "…", "..."))
+            and not re.search(r"strongest specific finding|how the authors address the gap|"
+                              r"concrete problem unresolved|words or fewer|per field", value, re.I))
+
+
+def grounded_card(value, abstract, key):
+    """Reject empty answers, prompt echoes and claims with unsupported figures."""
+    terms = set(re.findall(r"[a-z]{5,}", value.lower()))
+    terms -= {"paper", "authors", "result", "results", "approach", "study", "research", "previous"}
+    if len(terms & set(re.findall(r"[a-z]{5,}", abstract.lower()))) < 2:
+        return False
+    figures = numbers(value)
+    return key != "result" or not figures or any(
+        figures <= numbers(s) for s in re.split(r"(?<=[.!?])\s+", abstract))
 
 
 def make_brief(paper, track, use_model):
@@ -74,21 +89,19 @@ def make_brief(paper, track, use_model):
     if not use_model:
         return brief
     prompt = (
-        "One short sentence per field. Only use evidence from the abstract. For details absent "
-        "from the abstract write 'Not stated in the abstract.' Do not infer claims of priority. "
-        "motivation: why the problem matters. gap: in 30 words explain what earlier work misses "
-        "and why that leaves a concrete problem unresolved. problem: the precise research question. "
-        "approach: in 30 words explain at a high level how the authors address the gap, or what "
-        "an empirical study investigated. novelty: the stated difference from prior work. "
-        "result: in 35 words give the strongest specific finding with context and baseline. "
-        "Keep exact figures, units, directions and qualifiers. Use qualitative evidence if appropriate. "
-        "limitations: only limitations of this work reported by the authors. "
-        "The last three fields are your suggestions. why: connect the paper to a project or interest. "
-        "opportunity: one unanswered question extending the work. experiment: a practical test, "
-        "naming what to vary and what outcome to measure. No speculative numerical claims."
+        "Report the abstract in third person. Write one complete sentence of up to 30 words "
+        "in each field. Use the paper's technical terms. Explain why the problem matters, "
+        "what existing methods struggle with, and the question this paper investigates. "
+        "Describe the approach in simple terms and identify the specific contribution. "
+        "Give the main result including exact metrics, units and comparison when available. "
+        "Only describe limitations explicitly reported for this work. If missing, write "
+        "'Not stated in the abstract.' Avoid copying instructions or inventing facts. "
+        "In the last three fields give your own suggestions. Connect the paper to the reader's "
+        "topic in why, ask an open question in opportunity, and propose a controlled test "
+        "with a measurable outcome in experiment."
     )
-    context = {"interest": track["description"], "projects": paper["projects"],
-               "title": paper["title"], "abstract": paper["abstract"]}
+    context = {"title": paper["title"], "abstract": paper["abstract"].replace(r"\%", "%"),
+               "reader_topics": paper["projects"] or [track["name"]]}
     try:
         output = ask_model(REPORT + IDEAS, prompt, context)
     except MODEL_ERRORS as error:
@@ -98,7 +111,8 @@ def make_brief(paper, track, use_model):
     for key in REPORT + IDEAS:
         value = output.get(key)
         if (not valid_text(value, 40 if key in CARD_FIELDS else 65)
-                or numbers(value) - numbers(paper["abstract"])):
+                or numbers(value) - numbers(paper["abstract"])
+                or (key in CARD_FIELDS and not grounded_card(value, paper["abstract"], key))):
             rejected.append(key)
             continue
         brief[key] = value.strip()
@@ -113,8 +127,8 @@ def connect(papers, use_model):
     if use_model:
         prompt = (
             "Suggest a research hypothesis using these four paper summaries. In connection, "
-            "name at least two papers by short title and explain how specific ideas could complement "
-            "each other. Only mention a shared theme if the evidence supports it. In question, ask "
+            "name at least two papers by short title. Describe a technique from one that could "
+            "address a specific problem in the other. Never assume a shared theme. In question, ask "
             "one testable research question. In experiment propose a controlled comparison with an "
             "outcome to measure. Use at most 45 words per field. Avoid numbers, claims of novelty, "
             "and predictions presented as established results."
