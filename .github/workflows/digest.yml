@@ -5,6 +5,9 @@ on:
   schedule:
     - cron: '52 6,8 * * *'
       timezone: Australia/Sydney
+    # Catch up at 10:17 am and 4:17 pm AEDT (one hour earlier in AEST).
+    # The Sydney edition check below skips selection when the day's file exists.
+    - cron: '17 5,23 * * *'
   workflow_dispatch:
     inputs:
       preview:
