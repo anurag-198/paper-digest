@@ -1,0 +1,148 @@
+{
+  "date": "2026-12-16",
+  "papers": [
+    {
+      "id": "or-v0JyQo6pRZ",
+      "title": "Will Multimodal Models Be Dazzled by Multi-Image Visual Puzzles?",
+      "authors": [
+        "Zhi Zhu",
+        "YaoQi Fan",
+        "Zhe Chen",
+        "Yue Cao",
+        "Yangzhou Liu",
+        "Tong Lu"
+      ],
+      "venue": "CVPR 2026",
+      "published": "2026-09-17",
+      "abstract": "The rapid advancement of Multimodal Large Language Models (MLLMs) has revealed the limitations of existing benchmarks in evaluating complex reasoning over multiple images. To address this gap, we introduce \\textbf{MIRACLE}, a novel benchmark for Multi-Image complex Reasoning And Comprehension Logic Evaluation, featuring 4,000 questions across diverse reasoning types such as visual comparison, temporal sequencing, and spatial relations. MIRACLE emphasizes strong inter-image dependencies through a systematic data collection process, followed by delicate instance grouping and question design that enforce cross-image reasoning.Evaluation on leading MLLMs shows that even top-performing models like Gemini-2.5-Pro achieve only 55.91\\% points, highlighting the significant challenges of multi-image reasoning. Moreover, in scenarios characterized by high visual information density, such as puzzle tasks and ultra multi-image input conditions, all models exhibit a significant drop in performance, which highlights the limitations of MLLMs in handling complex structural relations and collaborative reasoning, revealing deficiencies in their cognitive capabilities under high-load visual reasoning settings. We hope MIRACLE will inspire the community to push the boundaries of multi-image reasoning. \\textbf{MIRACLE} is available at \\url{https://huggingface.co/datasets/queyuecanyang/MIRACLE}.",
+      "record": "https://openreview.net/forum?id=v0JyQo6pRZ",
+      "track": "vision",
+      "projects": [
+        "Efficient multi-image reasoning"
+      ],
+      "motivation": "Existing benchmarks fail to test complex reasoning over multiple images effectively.",
+      "gap": "Current methods struggle with high visual information density and cross-image dependencies.",
+      "problem": "This paper investigates whether multimodal models can handle intricate multi-image puzzles.",
+      "approach": "The authors created MIRACLE, a dataset of 4,000 questions enforcing complex reasoning.",
+      "novelty": "MIRACLE introduces systematic data collection to force collaborative reasoning across images.",
+      "result": "Top models like Gemini-2.5-Pro score only 55.91% on the new benchmark.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Understanding these limits is crucial for building robust efficient multi-image reasoning systems.",
+      "opportunity": "Can we design a test that forces models to explain their cross-image logic step-by-step?",
+      "experiment": "Measure if models improve accuracy when required to output intermediate reasoning traces.",
+      "source": "model",
+      "top": true
+    },
+    {
+      "id": "2609.34428",
+      "title": "AgentHop: A Diagnostic Benchmark for Agentic Multi-Hop Question Answering over Scientific Citation Graphs",
+      "authors": [
+        "Chanhee Park",
+        "Jeongho Yoon",
+        "Sungbin Han",
+        "Hyeonseok Moon",
+        "Heuiseok Lim"
+      ],
+      "venue": "NeurIPS 2026 Poster",
+      "published": "2026-09-25",
+      "abstract": "Agentic tasks require a large language model to interact with the world, navigating information and gathering evidence across multiple steps with restricted resources. Due to this complexity, agentic task failures arise from various sources, and pinpointing these failure causes is essential to diagnose and improve agentic systems. Existing benchmarks, however, tend to focus on a single leaderboard score, leaving the underlying failure modes opaque. To fill this gap, we introduce AgentHop, a diagnostic benchmark of 1,011 multiple-choice questions paired with a controlled seven-tool sandbox under fixed token, turn, and tool-call constraints. AgentHop reveals model vulnerabilities by dissecting a single accuracy score along four axes of agent operation: retrieval, synthesis, tool-call, and resource management. Across 19 models, we find that behavior clusters by model family, with tool-call signatures revealing distinct family fingerprints: GPT models commit early, Anthropic and GLM checkpoints verify before committing, DeepSeek and Kimi over-search, and Gemini-3 Pro stays balanced. Decomposed axes further expose within-family structure: Claude Opus 4.6 and Sonnet 4.6 land within one accuracy point yet diverge on retrieval-versus-synthesis emphasis, with Opus retrieving more and Sonnet synthesizing better. We release the full benchmark set and the harness to support diagnostic agent benchmarking.",
+      "record": "https://openreview.net/forum?id=cqWV4VfaEw",
+      "track": "agents",
+      "projects": [
+        "Multi-hop understanding"
+      ],
+      "version": "2609.34428v2",
+      "motivation": "Pinpointing agentic failure causes is essential for improving systems that navigate information across multiple steps with restricted resources.",
+      "gap": "Existing benchmarks, however, tend to focus on a single leaderboard score, leaving the underlying failure modes opaque.",
+      "problem": "How can we diagnose specific vulnerabilities in agentic multi-hop question answering over scientific citation graphs?",
+      "approach": "AgentHop uses 1,011 multiple-choice questions paired with a controlled seven-tool sandbox under fixed token, turn, and tool-call constraints to dissect accuracy along four axes.",
+      "novelty": "The work introduces a diagnostic benchmark that reveals model vulnerabilities by analyzing retrieval, synthesis, tool-call, and resource management behaviors.",
+      "result": "Across 19 models, behavior clusters by family with distinct tool-call signatures and within-family divergence on retrieval versus synthesis emphasis.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Understanding multi-hop understanding failures helps build more reliable agents that can gather evidence across multiple steps.",
+      "opportunity": "Can we adapt AgentHop to evaluate agentic reasoning over non-scientific domains like legal case law or medical literature?",
+      "experiment": "Run AgentHop on a new domain and measure if tool-call signatures shift from early commitment to balanced verification strategies.",
+      "source": "mixed",
+      "top": false
+    },
+    {
+      "id": "2605.06614",
+      "title": "SkillOS: Learning Skill Curation for Self-Evolving Agents",
+      "authors": [
+        "Siru Ouyang",
+        "Jun Yan",
+        "Yanfei Chen",
+        "Rujun Han",
+        "Zifeng Wang",
+        "Bhavana Dalvi Mishra",
+        "Rui Meng",
+        "Chun-Liang Li",
+        "Yizhu Jiao",
+        "Kaiwen Zha",
+        "Maohao Shen",
+        "Vishy Tirumalashetty",
+        "George Lee",
+        "Jiawei Han",
+        "Tomas Pfister",
+        "Chen-Yu Lee"
+      ],
+      "venue": "NeurIPS 2026 Poster",
+      "published": "2026-09-24",
+      "abstract": "LLM-based agents are increasingly deployed to handle streaming tasks, yet they often remain one-off problem solvers that fail to learn from past interactions. Reusable skills distilled from experience provide a natural substrate for self-evolution, where high-quality skill curation serves as the key bottleneck. Existing approaches either rely on manual skill curation, prescribe heuristic skill operations, or train for short-horizon skill adaptation, but still struggle to learn complex long-term curation policies from indirect and delayed feedback. We propose SkillOS, an experience-driven RL training recipe for learning skill curation in self-evolving agents. SkillOS pairs a frozen agent executor that retrieves and applies skills with a trainable skill curator that updates an external SkillRepo from accumulated experience. To provide learning signals for curation, we train on grouped task streams based on skill-relevant task dependencies, where earlier trajectories update the SkillRepo, and later related tasks evaluate these updates. We further design composite rewards to better attribute downstream executor feedback to curation decisions. Across multi-turn agentic tasks and single-turn reasoning tasks, SkillOS consistently outperforms memory-free and strong memory-based baselines in both effectiveness and efficiency, with the learned skill curator generalizing across different executor backbones and task domains. Further analyses show that the learned curator produces more targeted skill use, while the evolving SkillRepo develops richer internal structure and higher-level meta-skills over time.",
+      "record": "https://openreview.net/forum?id=ace71RDhko",
+      "track": "improve",
+      "projects": [
+        "Multi-turn understanding"
+      ],
+      "version": "2605.06614v1",
+      "motivation": "Self-evolving agents struggle to learn complex long-term curation policies from indirect feedback.",
+      "gap": "Existing methods fail to handle delayed rewards or rely on manual skill selection.",
+      "problem": "How can agents learn effective skill curation from grouped task streams with delayed evaluation?",
+      "approach": "SkillOS uses a frozen executor paired with a trainable curator that updates an external SkillRepo.",
+      "novelty": "The method trains on grouped task streams using composite rewards to attribute feedback accurately.",
+      "result": "Across multi-turn agentic tasks and single-turn reasoning tasks, SkillOS consistently outperforms memory-free and strong memory-based baselines in both effectiveness and efficiency, with the learned skill curator generalizing across different executor backbones and task domains.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Multi-turn understanding requires agents to retain and reuse skills over extended interactions.",
+      "opportunity": "Can SkillOS generalize its learned curation policies to novel task domains without retraining?",
+      "experiment": "Freeze the evaluation set and compare three rounds of self-generated feedback with a fixed-feedback baseline at equal cost.",
+      "source": "mixed",
+      "top": false
+    },
+    {
+      "id": "2612.14004",
+      "version": "2612.14004v1",
+      "title": "Asking Only When Necessary: Selective Human Intervention for Lab-Protocol-Aware VLA Adaptation",
+      "authors": [
+        "Yu Zhou",
+        "Guoyue Xu",
+        "Zhiyuan Li",
+        "Ruochu Yang",
+        "Mengzhao Jia",
+        "Meng Jiang",
+        "Tengfei Luo",
+        "Mengxue Hou"
+      ],
+      "published": "2026-12-08",
+      "abstract": "Self-driving laboratories (SDLs) aim to reduce human effort through robotic automation, yet laboratory operation often involves site-specific safety protocols that require contextual human judgment unknown to a pretrained vision-language-action (VLA) policy. Continuous human supervision provides safeguards, but limits the autonomy and scalability that SDLs seek to achieve. We introduce ProtoAsk, a protocol-aware human-intervention framework that learns when a pretrained VLA-generated action chunk should request human review, therefore reducing the human effort in providing corrective demonstrations. ProtoAsk maintains a context-action graph representing relational patterns of candidate motion, objects, scene changes, interaction history, and implicitly captures information of protocols from online human intervention data. When intervention is requested, the corrective human demonstration is further used to finetune the underlying VLA, enabling progressive adaptation to meet the unknown protocols. We validate performance of ProtoAsk through experiments in chemical lab setups. Across three laboratory protocols, our algorithm achieves 0.921 +/- 0.009 ASK/EXECUTE AUROC and reduces human queries by 41.5% relative to random querying at the same 10% missed-intervention tolerance. The learned ASK decision also generalizes to unseen objects and scene configurations, achieving 0.915 +/- 0.013 AUROC. Project website https://sites.google.com/view/protoask",
+      "track": "human",
+      "projects": [],
+      "motivation": "Self-driving labs face safety protocols requiring human judgment that pretrained vision-language-action models lack.",
+      "gap": "Existing continuous supervision limits autonomy while random querying wastes human effort on safe actions.",
+      "problem": "How can a system selectively request human intervention to adapt VLA policies to unknown lab protocols?",
+      "approach": "ProtoAsk builds a context-action graph from history and online data to predict when human review is needed.",
+      "novelty": "The framework uses corrective demonstrations to finetune the VLA, enabling progressive adaptation to new rules.",
+      "result": "ProtoAsk achieves 0.921 AUROC and reduces queries by 41.5% compared to random querying at 10% tolerance.",
+      "limitations": "Not stated in the abstract.",
+      "why": "This work advances human-AI collaboration by automating the critical decision of when humans must intervene.",
+      "opportunity": "Can similar selective intervention strategies be applied to industrial automation where safety rules vary by site?",
+      "experiment": "Compare asking one clarifying question with acting immediately. Record user effort, corrections and final task success.",
+      "source": "mixed",
+      "top": false
+    }
+  ],
+  "synthesis": {
+    "connection": "Use failures on Will Multimodal Models Be Dazzled by Multi-Image Visual Puzzles? to design a training exercise inspired by SkillOS.",
+    "question": "Does revisiting common mistakes improve performance on unfamiliar tasks, or only on similar examples?",
+    "experiment": "Group errors by task type on a development split. Compare feedback targeted at the weakest group with randomly sampled feedback at equal cost. Measure both gains and regressions on held-out task types."
+  }
+}
