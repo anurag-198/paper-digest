@@ -1,7 +1,12 @@
-const { editions, profile } = window.digest;
-const tracks = Object.fromEntries(profile.tracks.map(t => [t.id, t]));
-const all = editions.flatMap(issue => issue.papers);
-const byId = new Map(all.map(p => [p.id, p]));
+function indexDigest({editions, profile}) {
+  const tracks = Object.fromEntries(profile.tracks.map(t => [t.id, t]));
+  const papers = editions.flatMap(issue => issue.papers);
+  return {editions, profile, tracks, byId:new Map(papers.map(p => [p.id, p]))};
+}
+let {editions, profile, tracks, byId} = indexDigest(window.digest);
+const sydneyDate = new Intl.DateTimeFormat('sv-SE', {timeZone:'Australia/Sydney'});
+let checkingEdition = false;
+let lastEditionCheck = 0;
 const main = document.querySelector('main');
 const dialog = document.querySelector('dialog');
 const theme = document.querySelector('#theme');
@@ -140,7 +145,7 @@ function render() {
   document.querySelector('nav').innerHTML = Object.entries(titles).map(([id,name]) =>
     `<a href="#${id}" ${id===page?'aria-current="page"':''}>${icon(id)}${name}</a>`).join('');
   const latest = editions[0];
-  const local = new Intl.DateTimeFormat('sv-SE', {timeZone:'Australia/Sydney'}).format(new Date());
+  const local = sydneyDate.format(new Date());
   const heading = local === latest.date ? 'Today’s digest' : 'Latest digest';
   const sub = {archive:'Search previous editions by date, author, project or title.', saved:'Your bookmarks on this device.', interests:'The research tracks and projects behind your daily picks.'};
   main.innerHTML = page === 'today' ? `<section class="hero">
@@ -168,6 +173,31 @@ function render() {
   }
   drawOrbit();
   window.scrollTo(0, 0);
+  refreshEdition();
+}
+
+async function refreshEdition() {
+  if (page !== 'today' || document.hidden || dialog.open) return;
+  if (editions[0].date >= sydneyDate.format(new Date())) return;
+  main.querySelector('h1').textContent = 'Latest digest';
+  if (!['http:', 'https:'].includes(location.protocol) || !navigator.onLine || checkingEdition) return;
+  if (Date.now() - lastEditionCheck < 30000) return;
+  lastEditionCheck = Date.now();
+  checkingEdition = true;
+  try {
+    const response = await fetch('digest.json', {cache:'no-cache', signal:AbortSignal.timeout(20000)});
+    if (!response.ok) return;
+    const updated = await response.json();
+    if (updated.editions[0].date <= editions[0].date) return;
+    if (page !== 'today' || document.hidden || dialog.open) return;
+    ({editions, profile, tracks, byId} = indexDigest(updated));
+    window.digest = updated;
+    render();
+  } catch {
+    // Keep the embedded edition available while offline or during a deployment.
+  } finally {
+    checkingEdition = false;
+  }
 }
 function reportedSections(p) {
   return [
@@ -277,6 +307,12 @@ document.addEventListener('click', event => {
   }
 });
 dialog.onclick = e => { if (e.target === dialog) dialog.close(); };
+dialog.addEventListener('close', refreshEdition);
+document.addEventListener('visibilitychange', refreshEdition);
+window.addEventListener('pageshow', refreshEdition);
+window.addEventListener('online', refreshEdition);
+window.addEventListener('focus', refreshEdition);
+window.setInterval(refreshEdition, 5 * 60 * 1000);
 window.onhashchange = render;
 window.onresize = drawOrbit;
 applyTheme();

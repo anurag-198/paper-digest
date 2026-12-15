@@ -17,7 +17,9 @@ def build():
     html = (ROOT / "index.html").read_text()
     styles = (ROOT / "style.css").read_text()
     html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>{styles}</style>")
-    scripts = ["window.digest = " + json.dumps(data, ensure_ascii=False).replace("<", r"\u003c") + ";"]
+    payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
+    (target / "digest.json").write_text(payload)
+    scripts = ["window.digest = " + payload.replace("<", r"\u003c") + ";"]
     for script in ["orbit.js", "app.js"]:
         scripts.append((ROOT / script).read_text())
     html = re.sub(r'<script src="[^"]+" defer></script>\n', '', html)
