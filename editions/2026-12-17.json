@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-17",
+  "papers": [
+    {
+      "id": "2606.23206",
+      "title": "CFPO: Counterfactual Policy Optimization for Multimodal Reasoning",
+      "authors": [
+        "ZhangYuan Yu",
+        "Wanran Sun",
+        "Guangjing Yang",
+        "Xiaohu Wu",
+        "Qicheng Lao"
+      ],
+      "venue": "ICML 2026",
+      "published": "2026-04-30",
+      "abstract": "Large Vision-Language Models (LVLMs) have demonstrated remarkable capabilities in multimodal reasoning. However, prevailing reinforcement learning (RL) paradigms lack explicit counterfactual enhancement and causal learning mechanisms. This fundamental deficiency results in severe grounding failures, manifesting as a tendency to ignore visual evidence in favor of language priors or exhibiting hallucination drift during long chain-of-thought reasoning. To address this root cause, we propose CounterFactual Policy Optimization (CFPO), a novel framework that enforces causal consistency between visual perception and textual reasoning. CFPO introduces a cross-modal counterfactual enhancement mechanism, which regularizes the policy by maximizing the discrepancy between the model’s predictions and those from a counterfactual state where critical visual cues are suppressed. This approach seamlessly integrates with standard algorithms like GRPO and DAPO without requiring external reward models or additional supervision. Extensive experiments demonstrate that CFPO significantly improves reasoning fidelity, achieving consistent gains of 3.17%-6.25% over standard RL baselines and 1.32%-2.13% over the state-of-the-art perception-aware method (PAPO). Code is available at https://github.com/Raven-July/CFPO.",
+      "record": "https://openreview.net/forum?id=BfWFCVjsNe",
+      "track": "vision",
+      "projects": [],
+      "version": "2606.23206v1",
+      "motivation": "Existing reinforcement learning methods fail to ground language priors in visual evidence, causing hallucination drift during complex reasoning tasks.",
+      "gap": "Current paradigms lack explicit causal mechanisms that enforce consistency between suppressed visual cues and textual predictions.",
+      "problem": "How can we improve multimodal reasoning fidelity by maximizing the discrepancy between model outputs and counterfactual states?",
+      "approach": "CFPO regularizes policies by maximizing prediction differences when critical visual inputs are artificially removed without external rewards.",
+      "novelty": "This framework integrates seamlessly with standard algorithms like GRPO while enforcing causal consistency between modalities.",
+      "result": "CFPO achieves 3.17% to 6.25% relative gains over baselines and 1.32% to 2.13% improvements over the state-of-the-art PAPO method.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Understanding causal consistency is essential for building reliable AI systems that do not hallucinate when visual data is missing.",
+      "opportunity": "Can counterfactual reasoning be applied to audio-visual tasks where temporal suppression creates similar grounding failures?",
+      "experiment": "Compare accuracy and latency at a fixed token budget, then repeat with the most informative image or text passage removed.",
+      "source": "mixed",
+      "top": true,
+      "code": "https://github.com/Raven-July/CFPO"
+    },
+    {
+      "id": "2602.06130",
+      "title": "Self-Improving World Modelling with Latent Actions",
+      "authors": [
+        "Yifu QIU",
+        "Zheng Zhao",
+        "Weixian Waylon Li",
+        "Yftah Ziser",
+        "Anna Korhonen",
+        "Shay B Cohen",
+        "Edoardo Ponti"
+      ],
+      "venue": "NeurIPS 2026 Poster",
+      "published": "2026-09-24",
+      "abstract": "Internal modelling of the world, predicting transitions between previous states and next states under actions, is essential to reasoning and planning for LLMs and VLMs. Learning such models typically requires costly action-labelled trajectories. We propose SWIRL, a self-improvement framework that learns from state-only sequences by treating actions as a latent variable and alternating between Forward World Modelling (FWM) and an Inverse Dynamics Modelling (IDM). SWIRL iterates two phases: (1) Variational Information Maximisation, which updates the FWM to generate next states that maximise conditional mutual information with latent actions given prior states, encouraging identifiable consistency; and (2) ELBO Maximisation, which updates the IDM to explain observed transitions, effectively performing coordinate ascent. Both models are trained with reinforcement learning (specifically, GRPO) with the opposite frozen model's log-probability as a reward signal. We provide theoretical learnability guarantees for both updates, and evaluate SWIRL on LLMs and VLMs across multiple environments: single-turn and multi-turn open-world visual dynamics and synthetic textual environments for physics, web, and tool calling. SWIRL achieves gains of 16% on Aurora-Bench, 28% on ByteMorph, 16% on WorldPredictionBench, and 14% on StableToolBench.",
+      "record": "https://openreview.net/forum?id=4ow6O2MFtV",
+      "track": "improve",
+      "projects": [
+        "Multi-turn understanding"
+      ],
+      "version": "2602.06130v2",
+      "motivation": "Internal world modelling is essential for multi-turn reasoning but requires costly action-labelled data. Existing methods struggle to learn from state-only sequences without explicit action labels. This paper investigates how latent actions can enable self-improving world models for LLMs and VLMs.",
+      "gap": "Current approaches fail to generate consistent next states when trained solely on state sequences lacking action annotations.",
+      "problem": "The study asks whether alternating forward and inverse dynamics modelling with reinforcement learning can learn from state-only data.",
+      "approach": "SWIRL alternates between variational information maximisation for forward modelling and ELBO maximisation for inverse dynamics using frozen models as rewards.",
+      "novelty": "This work introduces a self-improvement framework that treats actions as latent variables to enable learning from state-only sequences.",
+      "result": "SWIRL achieves 16% gain on Aurora-Bench, 28% on ByteMorph, 16% on WorldPredictionBench, and 14% on StableToolBench.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Multi-turn understanding requires accurate internal models of how states transition under unseen actions to maintain consistency over time.",
+      "opportunity": "Can latent action modelling improve long-horizon planning in open-world visual dynamics where explicit rewards are unavailable?",
+      "experiment": "Test SWIRL on a new multi-turn navigation task and measure the percentage reduction in error rate compared to baseline state-only models.",
+      "source": "model",
+      "top": false
+    },
+    {
+      "id": "2510.03285",
+      "title": "WAREX: Web Agent Reliability Evaluation on Existing Benchmarks",
+      "authors": [
+        "Su Kara",
+        "Fazle Elahi Faisal",
+        "Suman Nath"
+      ],
+      "venue": "TMLR 2026",
+      "published": "2026-04-15",
+      "abstract": "Recent advances in browser-based LLM agents have shown promise for automating tasks ranging from simple form filling to hotel booking or online shopping. Current benchmarks measure agent performance in controlled environments, such as containers or stable networks, where websites behave deterministically. However, in the real world, users access websites over networks and HTTPS connections that introduce instability from multiple sources: client-side, server-side issues or broader system failures. Moreover, live websites are prone to web attacks such Cross-Site Scripting, as well as general site modifications which can cause unexpected or malicious pop-ups or improper functionality. To address this gap, we present WAREX, a plug-and-play, network-layer tool that integrates with existing web agent benchmarks by simulating common website failures. We measure the impact of WAREX across three popular benchmarks: WebArena, WebVoyager, and REAL. Our experiments show that introducing WAREX leads to significant drops in task success rates, highlighting the limited robustness of state-of-the-art agents. We demonstrate that WAREX serves as more than a diagnostic tool. By fine-tuning an open-source model (Qwen3-8B) on WAREX-generated \"failure-recovery\" trajectories, we achieve an 88.9% relative improvement in error recovery rates, validating WAREX as a core component for training the next generation of reliable web agents.",
+      "record": "https://openreview.net/forum?id=o4pXVP8RCD",
+      "track": "agents",
+      "projects": [],
+      "version": "2510.03285v1",
+      "motivation": "Real-world web agents fail due to network instability and live site attacks unlike controlled benchmarks.",
+      "gap": "Existing methods struggle with unpredictable server failures, cross-site scripting, and dynamic website modifications.",
+      "problem": "This paper investigates how to evaluate and improve web agent reliability against realistic network and security threats.",
+      "approach": "The authors build a plug-and-play tool that simulates common website failures to stress-test agents.",
+      "novelty": "The specific contribution is using simulated failure-recovery data to fine-tune models for better error recovery.",
+      "result": "Fine-tuning on WAREX data yields an 88.9% relative improvement in error recovery rates compared to baseline.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Evaluating agents only in stable environments masks their inability to handle real-world network and security issues.",
+      "opportunity": "How can we standardize failure injection protocols across different benchmark suites to ensure consistent reliability testing?",
+      "experiment": "Run a controlled test where agents face simultaneous latency spikes and script injections, then measure the percentage of tasks recovered within ten minutes.",
+      "source": "model",
+      "top": false
+    },
+    {
+      "id": "2612.08595",
+      "version": "2612.08595v1",
+      "title": "Mixed-Initiative Hierarchical Robot Control with Procedural Memory",
+      "authors": [
+        "Yinpei Dai",
+        "Jean Mercat",
+        "Isabella Huang",
+        "Shanmuga Harikumar",
+        "Paarth Shah",
+        "Joyce Chai",
+        "Kushal Arora"
+      ],
+      "published": "2026-12-05",
+      "abstract": "Hierarchical robot policies typically combine a vision-language model (VLM) for high-level reasoning with a vision-language-action model (VLA) for low-level control. However, these systems remain largely VLM-driven, with limited feedback from execution progress and little reuse of accumulated experience. We introduce MIRA (Mixed-Initiative Reasoning and Action), a hierarchical framework that coordinates reasoning, action, and procedural memory. System 1 jointly predicts robot actions and subgoal execution progress, enabling the VLA to help determine when further deliberation is needed. System 2 operates in three modes (planning, execution, and summary) to maintain milestone-level plans, generate fine-grained subgoals, monitor execution, and distill demonstrations into reusable task recipes. On RoboCasa365, MIRA achieves 45.5% success compared with 16.9% for the released $π_{0.5}$ baseline, and language steering further improves success to 53.7%. On unseen task compositions specified by short goals, a task recipe extracted from a single demonstration video improves success from 3.5% to 9.6%, reaching 16.7% with language steering, without parameter updates. Furthermore, integrating the frozen System 1 into an agentic coding harness achieves 87.9\\% success while delegating 71.4% of control steps to the learned policy. These results highlight the benefits of coordinating reasoning, action, and procedural memory for long-horizon robot manipulation.",
+      "track": "human",
+      "projects": [],
+      "motivation": "Existing hierarchical systems lack feedback loops and fail to reuse accumulated experience effectively.",
+      "gap": "Current methods struggle with limited execution progress monitoring and insufficient procedural memory integration.",
+      "problem": "This paper investigates how coordinating reasoning, action, and procedural memory enhances long-horizon robot manipulation.",
+      "approach": "MIRA uses System 1 for joint action and progress prediction alongside System 2 for milestone planning and recipe distillation.",
+      "novelty": "The work introduces a framework that enables language steering and task recipe extraction without parameter updates.",
+      "result": "MIRA achieves 45.5% success on RoboCasa365, rising to 53.7% with language steering compared to the 16.9% baseline.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Human-AI collaboration benefits from systems that adapt dynamically and leverage past demonstrations for complex tasks.",
+      "opportunity": "Can procedural memory be extended to support real-time human feedback during open-ended exploration?",
+      "experiment": "Test MIRA on a novel kitchen task by measuring success rate improvement when adding live human corrections.",
+      "source": "model",
+      "top": false
+    }
+  ],
+  "synthesis": {
+    "connection": "CFPO and SWIRL both address consistency gaps in multimodal reasoning and world modeling.",
+    "question": "Can causal regularization improve state prediction reliability when action annotations are missing?",
+    "experiment": "Compare CFPO regularized models against standard variational approaches on a task lacking explicit action labels, measuring next-state consistency error rates as the outcome metric."
+  }
+}
