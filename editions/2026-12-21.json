@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-21",
+  "papers": [
+    {
+      "id": "or-0MqL9zkDSj",
+      "title": "FineRMoE: Dimension Expansion for Finer-Grained Expert with an Upcycling Approach",
+      "authors": [
+        "Ning Liao",
+        "Xiaoxing Wang",
+        "Xiaohan Qin",
+        "Junchi Yan"
+      ],
+      "venue": "NeurIPS 2026 Poster",
+      "published": "2026-09-24",
+      "abstract": "As revealed by the scaling law of Mixture-of-Experts models, model performance ceases improving once the granularity of the intermediate dimension exceeds the optimal threshold, limiting further gains from single-dimension fine-grained design. To address this bottleneck, we propose FineRMoE (FineR-Grained MoE), an architecture that extends fine-grained expert design to both intermediate and output dimensions, aiming to enhance expert specialization beyond the single-dimension limit. We further introduce a bi-level sparse forward computation paradigm and a specialized routing mechanism to govern the activation. In addition, to obviate the prohibitive cost of pre-training from scratch, we devise a generalized upcycling method to build FineRMoE in a cost-effective manner. Extensive experiments performed under the upcycling paradigm demonstrate the superior performance achieved by FineRMoE across ten standard benchmarks. Compared with the strongest upcycling baseline method, FineRMoE achieves significant parameter and inference efficiency gains.",
+      "record": "https://openreview.net/forum?id=0MqL9zkDSj",
+      "track": "vision",
+      "projects": [
+        "Converting pretrained LLMs and VLMs to MoE"
+      ],
+      "motivation": "Scaling laws show performance plateaus when expert granularity exceeds an optimal threshold, limiting single-dimension design gains.",
+      "gap": "Existing methods struggle with prohibitive pre-training costs and cannot extend fine-grained design beyond intermediate dimensions.",
+      "problem": "How can FineRMoE enhance expert specialization across both intermediate and output dimensions while avoiding full pre-training?",
+      "approach": "FineRMoE uses a bi-level sparse forward computation, specialized routing, and an upcycling method to expand dimensionality efficiently.",
+      "novelty": "The work introduces a generalized upcycling paradigm that enables cost-effective construction of fine-grained experts in both dimensions.",
+      "result": "FineRMoE outperforms the strongest upcycling baseline across ten benchmarks with significant parameter and inference efficiency gains.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Converting pretrained LLMs to MoE requires balancing specialization depth with computational cost, which FineRMoE addresses via upcycling.",
+      "opportunity": "Can dimension expansion improve reasoning capabilities in visual-language models without retraining from scratch?",
+      "experiment": "Compare accuracy and latency at a fixed token budget, then repeat with the most informative image or text passage removed.",
+      "source": "mixed",
+      "top": true
+    },
+    {
+      "id": "2503.07832",
+      "title": "RefactorBench: Evaluating Stateful Reasoning in Language Agents Through Code",
+      "authors": [
+        "Dhruv Gautam",
+        "Spandan Garg",
+        "Jinu Jang",
+        "Neel Sundaresan",
+        "Roshanak Zilouchian Moghaddam"
+      ],
+      "venue": "ICLR 2025 Poster",
+      "published": "2025-01-22",
+      "abstract": "Recent advances in language model (LM) agents and function calling have enabled autonomous, feedback-driven systems to solve problems across various digital domains. To better understand the unique limitations of LM agents, we introduce RefactorBench, a benchmark consisting of 100 large handcrafted multi-file refactoring tasks in popular open-source repositories. Solving tasks within RefactorBench requires thorough exploration of dependencies across multiple files and strong adherence to relevant instructions. Every task is defined by 3 natural language instructions of varying specificity and is mutually exclusive, allowing for the creation of longer combined tasks on the same repository. Baselines on RefactorBench reveal that current LM agents struggle with simple compositional tasks, solving only 22\\% of tasks with base instructions, in contrast to a human developer with short time constraints solving 87\\%. Through trajectory analysis, we identify various unique failure modes of LM agents, and further explore the failure mode of tracking past actions. By adapting a baseline agent to condition on representations of state, we achieve a 43.9\\% improvement in solving RefactorBench tasks. We further extend our state-aware approach to encompass entire digital environments and outline potential directions for future research. RefactorBench aims to support the study of LM agents by providing a set of real-world, multi-hop tasks within the realm of code.",
+      "record": "https://openreview.net/forum?id=NiNIthntx7",
+      "track": "agents",
+      "projects": [
+        "Multi-hop understanding"
+      ],
+      "version": "2503.07832v1",
+      "motivation": "LM agents struggle with multi-hop reasoning in complex code environments.",
+      "gap": "Existing benchmarks lack realistic stateful tasks requiring cross-file dependency tracking.",
+      "problem": "How can we evaluate and improve an agent's ability to track its own past actions?",
+      "approach": "The paper introduces RefactorBench using 100 multi-file refactoring tasks and a state-aware agent design.",
+      "novelty": "This work provides the first benchmark specifically designed to test stateful reasoning in code agents.",
+      "result": "By adapting a baseline agent to condition on representations of state, we achieve a 43.9% improvement in solving RefactorBench tasks.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Understanding multi-hop understanding is critical for building reliable autonomous software systems.",
+      "opportunity": "Can we extend this benchmark to evaluate reasoning across non-code digital environments?",
+      "experiment": "Insert one incorrect observation mid-task and measure how often the agent recovers, alongside final success.",
+      "source": "mixed",
+      "top": false
+    },
+    {
+      "id": "2507.18623",
+      "title": "Moving Out: Physically-grounded Human-AI Collaboration",
+      "authors": [
+        "Xuhui Kang",
+        "Sung-Wook Lee",
+        "Haolin Liu",
+        "Yuyan Wang",
+        "Yen-Ling Kuo"
+      ],
+      "venue": "ICML 2026",
+      "published": "2026-04-30",
+      "abstract": "The ability to adapt to physical actions and constraints in an environment is crucial for embodied agents (e.g., robots) to effectively collaborate with humans.\nSuch physically grounded human-AI collaboration must account for the increased complexity of the continuous state-action space and constrained dynamics caused by physical constraints.\nHowever, most existing collaboration benchmarks are discrete or do not consider physical attributes and constraints.\nTo address this, we introduce Moving Out, a human-AI collaboration benchmark that resembles a wide range of collaboration modes affected by physical attributes and constraints, such as moving heavy items together and coordinating actions to move an item around a corner.\nMoving Out consists of two challenges and human-human interaction data to comprehensively evaluate models' abilities to adapt to diverse human behaviors and unseen physical attributes.\nTo give embodied agents the capability to collaborate with humans under physical attributes and constraints, we propose a novel method, BASS (Behavior Augmentation, Simulation, and Selection), to enhance the diversity of agents and their understanding of the outcome of actions.\nWe systematically compare BASS and state-of-the-art models in AI-AI and human-AI experiments, showing that BASS can effectively collaborate with both unseen AI and humans.",
+      "record": "https://openreview.net/forum?id=uIsdcoSD3G",
+      "track": "human",
+      "projects": [],
+      "version": "2507.18623v4",
+      "motivation": "Physical constraints complicate embodied agent collaboration but current benchmarks ignore these dynamics.",
+      "gap": "Existing methods fail to evaluate agents on continuous physical states or real-world object limitations.",
+      "problem": "How can AI agents adapt to diverse human behaviors and unseen physical attributes during collaboration?",
+      "approach": "The authors introduce Moving Out, a benchmark with two challenges, and BASS, a method using behavior augmentation, simulation, and selection.",
+      "novelty": "BASS enhances agent diversity and outcome understanding specifically for physically grounded human-AI tasks.",
+      "result": "BASS outperforms state-of-the-art models in both AI-AI and human-AI experiments on unseen physical attributes.",
+      "limitations": "Not stated in the abstract.",
+      "why": "This work directly addresses the need for robust physical grounding in future human-AI collaboration systems.",
+      "opportunity": "Can we extend Moving Out to include multi-agent coordination under varying friction coefficients?",
+      "experiment": "Compare asking one clarifying question with acting immediately. Record user effort, corrections and final task success.",
+      "source": "mixed",
+      "top": false
+    },
+    {
+      "id": "2612.25282",
+      "version": "2612.25282v1",
+      "title": "RoVeRSI: Rolling-Verified Recursive Self-Improvement from Noisy Feedback in Batched Data Streams",
+      "authors": [
+        "Hui Liu",
+        "Ziwei Wu",
+        "Ziwei Dong",
+        "Yan Han",
+        "Juanhui Li",
+        "Xing Wu",
+        "Hongye Sun",
+        "Rui Mao",
+        "Zhiji Liu",
+        "Qi He"
+      ],
+      "published": "2026-12-15",
+      "abstract": "Recursive self-improvement (RSI) enables AI agents to revise their own configurations using feedback on their behavior, offering a path to automated improvement with less manual engineering. In industrial systems, this improvement must continue as user needs and operating conditions change. Providing high-quality feedback for such ongoing evolution can require costly human review or specialized evaluation infrastructure. A more natural choice is to leverage feedback that is generated through everyday user and system interactions and can reflect the evolving needs and conditions of the deployment environment. Yet these readily available signals are often noisy, e.g., incomplete, inconsistent, or incorrect. Although many RSI methods have demonstrated gains by repeatedly optimizing agents against reliable feedback on fixed task sets, applying the same process to noisy feedback can reward a modification for reproducing an error in the feedback that motivated it, even when it does not help on subsequent tasks. To tackle the challenge of continual improvement from noisy feedback, we introduce RoVeRSI in this work, a ROlling-VErified workflow for Recursive Self-Improvement. RoVeRSI proposes changes from incoming feedback and evaluates their effects on subsequent tasks that did not inform their generation or selection. Evidence accumulated across these tasks guides merging, while continued verification of merged changes supports their retention, revision, or removal. Both learning and verification use the same noisy feedback stream, without requiring a separate source of clean supervision. Experiments on an internal industrial dataset and a public continual-learning benchmark show that \\roversi can evolve incrementally as new batches of noisy feedback arrive, achieving higher held-out performance than the evaluated RSI baselines while preserving most of its clean-feedback gains.",
+      "track": "improve",
+      "projects": [],
+      "motivation": "Noisy user feedback hinders reliable AI self-improvement in dynamic industrial environments. Existing recursive methods fail when optimizing against unreliable signals that reward error reproduction. This paper investigates how to achieve continual improvement using only noisy data streams without clean supervision.",
+      "gap": "Current recursive self-improvement techniques struggle to distinguish beneficial changes from those that merely replicate feedback errors. They often require separate, costly evaluation infrastructure rather than leveraging everyday interaction signals.",
+      "problem": "How can AI agents reliably revise configurations using only noisy, batched feedback from evolving user interactions?",
+      "approach": "RoVeRSI proposes rolling-verified recursive self-improvement where changes are tested on unseen tasks before merging. It uses accumulated evidence to guide retention or removal without separate clean data.",
+      "novelty": "This work introduces a workflow that verifies modifications against future tasks using the same noisy stream for both learning and validation.",
+      "result": "RoVeRSI achieved higher held-out performance than baselines while preserving most gains from clean feedback on internal and public datasets.",
+      "limitations": "Not stated in the abstract.",
+      "why": "This research connects to self-improvement by addressing the critical challenge of noisy real-world data in automated agent evolution.",
+      "opportunity": "Can RoVeRSI scale effectively to global multi-agent systems with heterogeneous noise profiles?",
+      "experiment": "Freeze the evaluation set and compare three rounds of self-generated feedback with a fixed-feedback baseline at equal cost.",
+      "source": "mixed",
+      "top": false
+    }
+  ],
+  "synthesis": {
+    "connection": "RefactorBench tests stateful reasoning in code, while RoVeRSI manages noisy feedback loops for self-improvement. Both address how agents learn from complex, evolving interactions without perfect data.",
+    "question": "Can a rolling verification mechanism improve stateful agent performance on multi-file refactoring tasks using only noisy interaction signals?",
+    "experiment": "Compare RefactorBench agents trained with RoVeRSI's filtering against standard baselines using only raw feedback to measure held-out task success rates."
+  }
+}
