@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-24",
+  "papers": [
+    {
+      "id": "or-xVnuPOotSj",
+      "title": "DeCoRL: Decomposed Consistency Reinforcement Learning for Multi-Image Composition",
+      "authors": [
+        "Zhiqiang Wu",
+        "Shuang Sun",
+        "Jiale Zhang",
+        "Jing Li",
+        "Yibo Chen",
+        "Xu Tang",
+        "Yao Hu"
+      ],
+      "venue": "NeurIPS 2026 Poster",
+      "published": "2026-09-24",
+      "abstract": "Multi-image composition (MICo) is a critical yet challenging capability for large-scale image editing models, where consistency degrades rapidly as the number of reference images increases. While supervised fine-tuning (SFT) can equip models with basic MICo ability, it provides only implicit supervision on the composed image and often fails to learn reliable object-level correspondence across multiple references. We propose DeCoRL, a reinforcement-learning (RL) framework that improves MICo consistency by decomposing holistic MICo consistency into object-level consistency. DeCoRL first establishes instruction-relevant object correspondences across reference images and localizes the corresponding regions in the generated image. It then uses a VLM-based reward model trained on single-object consistency annotations to produce fine-grained, object-wise feedback, which is aggregated into a multi-object consistency reward to guide RL post-training. We further introduce DeCo-Bench, a benchmark covering compositions from 2 to 6 reference images. Experiments on DeCo-Bench and the public MICo-Bench demonstrate consistent improvements in MICo consistency.",
+      "record": "https://openreview.net/forum?id=xVnuPOotSj",
+      "track": "vision",
+      "projects": [
+        "Efficient multi-image reasoning"
+      ],
+      "motivation": "Multi-image composition fails as reference counts rise due to degraded consistency.",
+      "gap": "Supervised fine-tuning lacks explicit object-level correspondence learning.",
+      "problem": "How can reinforcement learning enforce reliable object consistency across many images?",
+      "approach": "DeCoRL decomposes holistic consistency into object-level feedback via a vision-language model reward.",
+      "novelty": "This work introduces DeCo-Bench and a VLM-based fine-grained RL framework for MICo.",
+      "result": "The abstract gives no clear standalone result.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Efficient multi-image reasoning requires stable object tracking that current models lack.",
+      "opportunity": "Can RL generalize better than SFT when reference image counts exceed five?",
+      "experiment": "Test DeCoRL on seven-reference compositions and measure consistency drop compared to six references.",
+      "source": "mixed",
+      "top": true
+    },
+    {
+      "id": "2604.21480",
+      "title": "Efficient Agent Evaluation via Diversity-Guided User Simulation",
+      "authors": [
+        "Itay Nakash",
+        "George Kour",
+        "Ateret Anaby Tavor"
+      ],
+      "doi": "10.18653/v1/2026.acl-industry.112",
+      "record": "https://doi.org/10.18653/v1/2026.acl-industry.112",
+      "abstract": "Large language models (LLMs) are increasingly deployed as customer-facing agents, yet evaluating their reliability remains challenging due to stochastic, multi-turn interactions. Current evaluation protocols rely on linear Monte Carlo rollouts of complete agent-user conversations to estimate success. However, this approach is computationally inefficient, repeatedly regenerating identical early prefixes, and often fails to uncover deep failure modes that arise from rare user behaviors. We introduce DIVERT (Diversity-Induced Evaluation via Branching of Trajectories), an efficient, snapshot-based, coverage-guided user simulation framework for systematic exploration of agent-user interactions. DIVERT captures the full agent-environment state at critical decision points and resumes execution from these snapshots, enabling reuse of shared conversation prefixes and reducing redundant computation. From each junction, the framework branches using targeted, diversity-inducing user responses, allowing directed exploration of alternative interaction paths. By focusing evaluation on semantically diverse and underexplored trajectories, DIVERT improves both efficiency and coverage. Empirical results show that it discovers more failures per token compared to standard linear rollout protocols, while expanding the set of tasks on which failures are identified.",
+      "published": "2026-01-01",
+      "venue": "ACL 2026",
+      "version": "2604.21480v1",
+      "track": "agents",
+      "projects": [
+        "Multi-turn understanding"
+      ],
+      "motivation": "DIVERT captures the full agent-environment state at critical decision points and resumes execution from these snapshots, enabling reuse of shared conversation prefixes and reducing redundant computation.",
+      "gap": "Current protocols fail to uncover deep failure modes arising from rare user behaviors due to their reliance on linear Monte Carlo rollouts.",
+      "problem": "Evaluating large language models as customer agents is challenging because stochastic multi-turn interactions often hide rare failure modes that linear rollouts miss. Existing methods struggle with high computational costs and repeated regeneration of identical conversation prefixes during standard Monte Carlo testing. This paper investigates how diversity-guided user simulation can improve the efficiency and coverage of agent evaluation protocols.",
+      "approach": "The approach captures full states at decision points to resume execution from snapshots, reducing redundant computation while branching on targeted user responses.",
+      "novelty": "Its specific contribution is a snapshot-based framework that systematically explores semantically diverse interaction paths to uncover deep failure modes.",
+      "result": "Empirical results show DIVERT discovers more failures per token than standard linear rollouts and expands the set of tasks where failures are identified.",
+      "limitations": "Not stated in the abstract regarding limitations explicitly reported for this work.",
+      "why": "I suggest connecting this to multi-turn understanding by asking how well agents generalize when faced with unexpected user intent shifts.",
+      "opportunity": "An open question is whether branching strategies can further reduce evaluation costs without sacrificing coverage depth.",
+      "experiment": "A controlled test could measure failure detection rates per token across diverse user personas using a fixed budget of generated tokens.",
+      "source": "mixed",
+      "top": false
+    },
+    {
+      "id": "2612.36225",
+      "version": "2612.36225v1",
+      "title": "ProcEvo: Self-Evolving Multi-Agent Orchestration via Process-Guided Attribution",
+      "authors": [
+        "Mingyu Li",
+        "Zhi Zheng",
+        "Hongzuo Shi",
+        "Xiaoguang Wu",
+        "Hui Xiong"
+      ],
+      "published": "2026-12-22",
+      "abstract": "LLM-based multi-agent systems increasingly rely on learnable orchestration to coordinate specialized agents for complex tasks. Self-evolving orchestration further seeks to improve the orchestration policy from accumulated execution experience, making effective credit assignment over past trajectories critical. However, a single task- or trajectory-level outcome cannot distinguish the heterogeneous effects of individual agent transitions: the same execution may contain useful, redundant, and harmful transitions. Inspecting local state changes provides finer-grained information, but a state change alone does not reveal whether a transition constitutes meaningful progress, since repetition or unsupported reasoning may also alter the execution state. Therefore, we propose ProcEvo, a framework for self-evolving multi-agent orchestration that performs transition-level process attribution. ProcEvo first compares the task states before and after each agent invocation to estimate its local effect. It then uses an external LLM to extract evidence for a checklist instantiated with the task, applying relevance, consistency, support, and advancement to assess the evidence. The resulting process evidence is converted into transition-level process credit and combined with terminal supervision to optimize the learnable orchestrator. Across evaluated subsets of MMLU-Pro, GSM-Hard, and GPQA Main, ProcEvo achieves an average accuracy of 72.76%, compared with 67.47% for the highest-averaging competing baseline. Component ablations and process-level analyses further highlight the distinct roles of progress estimation by comparing task states and checklist verification. Our code is available at https://github.com/LI-MAX72/ProcEvo.",
+      "track": "improve",
+      "projects": [],
+      "motivation": "Accurate credit assignment remains critical for self-evolving multi-agent orchestration to distinguish useful from harmful transitions.",
+      "gap": "Existing methods struggle because single outcomes cannot differentiate heterogeneous agent effects or local state changes.",
+      "problem": "How can a framework perform transition-level process attribution to optimize learnable orchestrators in complex tasks?",
+      "approach": "ProcEvo compares task states before and after invocations while using an external LLM to verify checklist evidence.",
+      "novelty": "This work introduces transition-level process credit derived from local state comparison and external relevance checks.",
+      "result": "ProcEvo achieves 72.76% average accuracy on MMLU-Pro, GSM-Hard, and GPQA Main versus 67.47% for baselines.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Self-improvement requires distinguishing meaningful progress from redundant state changes to avoid policy degradation.",
+      "opportunity": "Can process-guided attribution scale to environments with dynamic agent capabilities and shifting task definitions?",
+      "experiment": "Test ProcEvo on a novel reasoning benchmark measuring accuracy gains when removing the external LLM verifier.",
+      "source": "model",
+      "top": false,
+      "code": "https://github.com/LI-MAX72/ProcEvo"
+    },
+    {
+      "id": "doi-ebb814799b4b6337e0e7",
+      "title": "Intelligent task-load prediction in human-AI collaboration",
+      "authors": [
+        "Jinghan Wu"
+      ],
+      "doi": "10.1117/12.3139631",
+      "record": "https://doi.org/10.1117/12.3139631",
+      "abstract": "As collaborative robots move closer to human operators, the load that a shared task places on the worker becomes a decisive factor for both safety and productivity. Predicting this task load in advance would let a robot slow down, hand over a step or otherwise adapt before the operator is overwhelmed, yet the load is driven by signals of very different nature, from brain and heart activity to muscle effort and the state of the robot. This paper presents a deep multimodal network that predicts the task load of an operator during human-robot collaboration from electroencephalography, electrocardiography, surface electromyography and task context. Each modality is encoded by a one-dimensional convolutional network, temporal dependence is captured by a bidirectional long short-term memory layer with self-attention, and an attention-based fusion module combines the modalities into a joint representation that feeds two heads, one classifying the load into three levels and one regressing the NASA task load index. On a collaborative assembly dataset the network reaches 88.6% accuracy and a macro F1 of 0.88 for load-level classification and an 𝑅𝑅2 of 0.86 for the load index, outperforming unimodal and single-stage baselines, and it generalizes to the public WESAD dataset with 92.4% accuracy. The study shows that fusing physiological and task signals with attention yields a reliable and interpretable predictor of operator load for adaptive collaboration.",
+      "published": "2026-11-22",
+      "venue": "ICML 2026",
+      "track": "human",
+      "projects": [],
+      "motivation": "Predicting operator load prevents safety risks and boosts productivity in human-AI teams.",
+      "gap": "Existing methods struggle because task load stems from diverse physiological and contextual signals.",
+      "problem": "How can a system accurately predict operator load before the worker becomes overwhelmed?",
+      "approach": "A deep multimodal network encodes EEG, ECG, EMG, and context data using convolutional layers, bidirectional LSTM with self-attention, and an attention-based fusion module.",
+      "novelty": "This work introduces a unified framework that fuses heterogeneous physiological signals with task context to predict load levels and the NASA Task Load Index simultaneously.",
+      "result": "The model achieves 88.6% accuracy and 0.88 macro F1 on the collaborative assembly dataset, outperforming baselines while generalizing to the WESAD dataset with 92.4% accuracy.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Understanding operator load is critical for designing safe and efficient adaptive human-AI systems.",
+      "opportunity": "Can this multimodal fusion approach be extended to predict cognitive fatigue in remote teleoperation scenarios?",
+      "experiment": "Test the model on a new dataset measuring stress during emergency responses with a measurable outcome of prediction error under time pressure.",
+      "source": "model",
+      "top": false
+    }
+  ],
+  "synthesis": {
+    "connection": "DeCoRL uses object-level feedback for composition; ProcEvo attributes multi-agent effects via state comparison.",
+    "question": "Can decomposing holistic consistency into granular state comparisons improve failure detection in heterogeneous agent systems?",
+    "experiment": "Compare DeCoRL's reward decomposition against ProcEvo's state attribution on a multi-agent task with rare failure modes, measuring discovery rate per token versus baseline rollouts."
+  }
+}
