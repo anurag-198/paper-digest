@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-27",
+  "papers": [
+    {
+      "id": "2610.11317",
+      "title": "DivMoE: Fine-Grained MoE Upcycling via Cross-Domain Expert Composition",
+      "authors": [
+        "Yuxuan Lou",
+        "Kai Yang",
+        "Geng Zhang",
+        "Yong Liu",
+        "Yang You"
+      ],
+      "venue": "NeurIPS 2026 Poster",
+      "published": "2026-09-24",
+      "abstract": "Mixture-of-Experts (MoE) architectures have become essential for building capable large language models, with recent work demonstrating the benefits of fine-grained expert designs. However, training MoE models from scratch is computationally expensive, and existing upcycling methods that convert dense models to MoE face limitations: they either initialize experts as identical copies (limiting routing diversity) or use random perturbations (risking knowledge loss). We propose \\textsc{DivMoE}, a framework that addresses these challenges through two innovations. First, we introduce \\emph{domain-specialized expert initialization}, deriving fine-grained experts from models fine-tuned on distinct domains (mathematics, code, science, commonsense), providing meaningful diversity while preserving pre-trained knowledge. Second, we propose \\emph{diversity-constrained routing}, which enforces that each token selects at most one expert per domain group, structurally preventing routing collapse and enabling cross-domain knowledge composition. Experiments on two base models demonstrate that \\textsc{DivMoE} outperforms all upcycling baselines (47.0% vs.\\ 44.4% average accuracy) and achieves competitive performance with MoE models trained from scratch, matching Moonlight-MoE at 64.5% average while being constructed via efficient upcycling.",
+      "record": "https://openreview.net/forum?id=KlvTMimHUL",
+      "track": "vision",
+      "projects": [
+        "Converting pretrained LLMs and VLMs to MoE"
+      ],
+      "version": "2610.11317v1",
+      "motivation": "Training mixture-of-experts models from scratch is costly, yet existing upcycling methods often fail to preserve knowledge or ensure routing diversity.",
+      "gap": "However, training MoE models from scratch is computationally expensive, and existing upcycling methods that convert dense models to MoE face limitations: they either initialize experts as identical copies (limiting routing diversity) or use random perturbations (risking knowledge loss).",
+      "problem": "How can one efficiently convert dense large language models into capable mixture-of-experts architectures without sacrificing performance or diversity?",
+      "approach": "DivMoE initializes experts from domain-specific fine-tuned models and enforces a constraint where each token selects only one expert per domain group.",
+      "novelty": "This work introduces domain-specialized initialization and diversity-constrained routing to prevent collapse while enabling cross-domain knowledge composition.",
+      "result": "DivMoE achieves 47.0% average accuracy on upcycling baselines, matching Moonlight-MoE at 64.5% while using efficient conversion methods.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Converting pretrained models to MoE is critical for scaling capabilities without prohibitive training costs.",
+      "opportunity": "Can domain-specialized initialization be applied effectively to vision-language models with similar multi-modal constraints?",
+      "experiment": "Test DivMoE on a vision-language model by measuring accuracy drops when removing the diversity-constrained routing mechanism.",
+      "source": "mixed",
+      "top": true
+    },
+    {
+      "id": "2606.05622",
+      "title": "AdaPlanBench: Evaluating Adaptive Planning in Large Language Model Agents under World and User Constraints",
+      "authors": [
+        "Jiayu Liu",
+        "Cheng Qian",
+        "Zhenhailong Wang",
+        "Bingxuan Li",
+        "Jiateng Liu",
+        "Qing Zong",
+        "Heng Wang",
+        "Jeonghwan Kim",
+        "Yumeng Wang",
+        "Bingxiang He",
+        "Xiusi Chen",
+        "Yi Fung",
+        "Heng Ji"
+      ],
+      "doi": "10.52202/087202-0156",
+      "record": "https://doi.org/10.52202/087202-0156",
+      "abstract": "Planning for real-world problems by language models often involves both world and user constraints, which may not be fully specified upfront and are progressively disclosed through interaction. However, existing benchmarks still underexplore adaptive planning under such progressively revealed dual constraints. To address this gap, we introduce AdaPlanBench, a dynamic interactive benchmark for evaluating whether Large Language Model (LLM) agents can adaptively plan and re-plan under progressively revealed world and user constraints. AdaPlanBench is built on 307 household tasks, with a scalable constraint construction pipeline that augments each task with dual constraints. At runtime, agents interact with the environment in a multi-turn protocol where hidden constraints are revealed only when the agent proposes a plan that violates them, requiring iterative plan revision under accumulating feedback. This makes planning challenging, as agents must infer and track constraints from feedback while re-planning effectively. Experiments on ten leading LLMs show that adaptive planning under dual constraints remains challenging, with the best model reaching only 67.75% accuracy. We further observe that performance degrades as more constraints accumulate, with user constraints posing a particularly large challenge and failures often stemming from weaker physical grounding and reduced effectiveness. These results establish AdaPlanBench as a testbed for dual-constrained interactive planning and highlight the challenge of reliable adaptation to dynamically revealed constraints in LLM agents.",
+      "published": "2026-01-01",
+      "venue": "COLM 2026",
+      "version": "2606.05622v2",
+      "track": "agents",
+      "projects": [
+        "Multi-turn understanding"
+      ],
+      "motivation": "Real-world problem solving requires adapting to hidden world and user constraints revealed during interaction, yet current benchmarks lack this dynamic dual-constraint evaluation. Existing methods struggle because they fail to infer constraints from feedback while re-planning effectively under accumulating restrictions. This paper investigates whether Large Language Model agents can adaptively plan and re-plan when constraints are progressively disclosed through multi-turn interaction.",
+      "gap": "Planning for real-world problems by language models often involves both world and user constraints, which may not be fully specified upfront and are progressively disclosed through interaction.",
+      "problem": "Agents must infer and track hidden constraints from feedback while revising plans effectively as restrictions accumulate during interaction.",
+      "approach": "The study builds AdaPlanBench on 307 household tasks using a pipeline that augments each task with dual constraints revealed only upon plan violation.",
+      "novelty": "This work introduces a dynamic interactive benchmark requiring iterative plan revision under accumulating feedback from hidden world and user constraints.",
+      "result": "Ten leading LLMs achieved only 67.75% accuracy, with performance degrading as more constraints accumulate and user constraints proving particularly challenging.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Understanding multi-turn interaction is vital for building agents that can adapt to dynamic environments rather than relying on static pre-defined rules.",
+      "opportunity": "Can we design a benchmark that measures an agent's ability to predict hidden constraints before they are revealed during interaction?",
+      "experiment": "Insert one incorrect observation mid-task and measure how often the agent recovers, alongside final success.",
+      "source": "mixed",
+      "top": false
+    },
+    {
+      "id": "2512.17102",
+      "title": "Reinforcement Learning for Self-Improving Agent with Skill Library",
+      "authors": [
+        "Jiongxiao Wang",
+        "Qiaojing Yan",
+        "Yawei Wang",
+        "Yijun Tian",
+        "Soumya Smruti Mishra",
+        "Zhichao Xu",
+        "Megha Gandhi",
+        "Panpan Xu",
+        "Lin Lee Cheong"
+      ],
+      "doi": "10.18653/v1/2026.acl-long.69",
+      "record": "https://doi.org/10.18653/v1/2026.acl-long.69",
+      "abstract": "Large Language Model (LLM)-based agents have demonstrated remarkable capabilities in complex reasoning and multi-turn interactions but struggle to continuously improve and adapt when deployed in new environments. One promising approach is implementing skill libraries that allow agents to learn, validate, and apply new skills. However, current skill library approaches rely primarily on LLM prompting, making consistent skill library implementation challenging. To overcome these challenges, we propose a Reinforcement Learning (RL)-based approach to enhance agents' self-improvement capabilities with a skill library. Specifically, we introduce Skill Augmented GRPO for self-Evolution (SAGE), a novel RL framework that systematically incorporates skills into learning. The framework's key component, Sequential Rollout, iteratively deploys agents across a chain of similar tasks for each rollout. As agents navigate through the task chain, skills generated from previous tasks accumulate in the library and become available for subsequent tasks. Additionally, the framework enhances skill generation and utilization through a Skill-integrated Reward that complements the original outcome-based rewards. Experimental results on AppWorld demonstrate that SAGE, when applied to supervised-finetuned model with expert experience, achieves 8.9% higher Scenario Goal Completion while requiring 26% fewer interaction steps and generating 59% fewer tokens, substantially outperforming existing approaches in both accuracy and efficiency.",
+      "published": "2026-01-01",
+      "venue": "ACL 2026",
+      "version": "2512.17102v2",
+      "track": "improve",
+      "projects": [
+        "Multi-turn understanding"
+      ],
+      "motivation": "Agents struggle to adapt when deployed in new environments without continuous improvement mechanisms.",
+      "gap": "Existing skill library methods rely on prompting which makes consistent implementation challenging.",
+      "problem": "How can reinforcement learning systematically incorporate skills into agent self-improvement?",
+      "approach": "The proposed SAGE framework uses sequential rollouts and integrated rewards to accumulate skills across tasks.",
+      "novelty": "This work introduces Skill Augmented GRPO for self-Evolution as a novel RL framework for skill integration.",
+      "result": "SAGE achieved 8.9% higher goal completion with 26% fewer steps and 59% fewer tokens on AppWorld.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Multi-turn understanding requires agents to maintain context and adapt skills over extended interactions.",
+      "opportunity": "Can sequential skill accumulation improve reasoning stability in long-horizon multi-turn dialogues?",
+      "experiment": "Test SAGE on a custom multi-turn dialogue dataset measuring token efficiency per successful turn completion.",
+      "source": "model",
+      "top": false
+    },
+    {
+      "id": "2612.29398",
+      "version": "2612.29398v1",
+      "title": "Teaming Without Capitulation: Measuring How Human-AI Teams Co-Adapt",
+      "authors": [
+        "Matthew Gombolay"
+      ],
+      "published": "2026-12-17",
+      "abstract": "A long-standing goal of human--machine teaming is a team that performs better than its best member. Yet, a meta-analysis of 106 experiments found that human--AI teams, on average, outperform the human alone (Hedges' g = 0.64) while underperforming the better of the human and the AI (g = -0.23). We propose a novel mathematical framework for human--machine teaming in which co-adaptation itself can make teaming hard. We model a team as two partners who each adapt to the other through a mental model of the other. We build on a decomposition of game dynamics from the study of learning in multi-agent systems. Our key insight is that the team's joint update splits into a pull toward equilibrium and a curl, a rotation that appears when the two mental models disagree, even when both partners share the goal. Misaligned goals also create curl when the partners' models of the task let their actions interact. When the disagreement is large enough, the curl turns the team around its equilibrium on every round, and with large enough steps the team spirals outward. We show that settling, model repair, and continued responsiveness are distinct properties of a team. We derive a correction that the robot alone applies, which lets the team settle at larger step sizes under stated conditions without changing either partner's model. We also construct two teams whose object settles at the same final position, one in which both partners keep adapting and one in which the human holds a fixed push. These results motivate evaluating how a team adapted alongside its task performance. We propose a model-dependent teaming index and call for experiments that test whether the model describes how people and agents adapt. Connections to over-reliance, sycophancy, and algorithm aversion, the tendency to abandon an algorithm after seeing the algorithm err, remain hypotheses rather than explanations of prior findings.",
+      "track": "human",
+      "projects": [],
+      "motivation": "Existing human-AI teams often underperform compared to their best individual member despite average gains over humans alone.",
+      "gap": "Current methods struggle to explain why co-adaptation can cause teams to spiral outward instead of settling at equilibrium.",
+      "problem": "This paper investigates how mental model disagreements create rotational dynamics that prevent stable team performance.",
+      "approach": "The authors model human-AI interaction as a system where joint updates split into equilibrium pull and curl rotation.",
+      "novelty": "They introduce a mathematical framework showing that large model disagreement causes teams to spiral away from optimal solutions.",
+      "result": "A derived correction allows the robot to settle at larger step sizes without changing either partner's mental model.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Understanding these dynamics is critical for designing AI systems that collaborate effectively rather than causing human confusion or over-reliance.",
+      "opportunity": "Can we develop a universal correction that stabilizes all human-AI teams regardless of their specific task complexity?",
+      "experiment": "Test the proposed correction in a controlled simulation where humans and agents adapt with varying degrees of model disagreement to measure settling time.",
+      "source": "model",
+      "top": false
+    }
+  ],
+  "synthesis": {
+    "connection": "DivMoE optimizes expert selection while AdaPlanBench reveals planning instability under constraints. SAGE builds skills via reinforcement, and Teaming models co-adaptation dynamics.",
+    "question": "Can enforcing single-domain routing in MoE architectures improve the stability of adaptive planning agents when facing progressive user constraints?",
+    "experiment": "Compare DivMoE-structured experts against standard random initialization within an AdaPlanBench agent framework. Measure goal completion rates as cumulative constraints increase to assess co-adaptation stability without spiral outcomes."
+  }
+}
