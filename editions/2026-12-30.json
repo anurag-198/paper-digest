@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-30",
+  "papers": [
+    {
+      "id": "2603.00565",
+      "title": "MIDAS: Multi-Image Dispersion and Semantic Reconstruction for Jailbreaking MLLMs",
+      "authors": [
+        "Yilian Liu",
+        "Xiaojun Jia",
+        "Guoshun Nan",
+        "Jiuyang Lyu",
+        "Zhican Chen",
+        "Tao Guan",
+        "Shuyuan Luo",
+        "Zhongyi Zhai",
+        "Yang Liu"
+      ],
+      "venue": "ICLR 2026 Poster",
+      "published": "2026-01-26",
+      "abstract": "Multimodal Large Language Models (MLLMs) have achieved remarkable performance but remain vulnerable to jailbreak attacks that can induce harmful content and undermine their secure deployment. Previous studies have shown that introducing additional inference steps, which disrupt security attention, can make MLLMs more susceptible to being misled into generating malicious content.\nHowever, these methods rely on single-image masking or isolated visual cues, which only modestly extend reasoning paths and thus achieve limited effectiveness, particularly against strongly aligned commercial closed-source models. To address this problem, in this paper, we propose Multi-Image Dispersion and Semantic Reconstruction (MIDAS), a multimodal jailbreak framework that decomposes harmful semantics into risk-bearing subunits, disperses them across multiple visual clues, \nand leverages cross-image reasoning to gradually reconstruct the malicious intent, thereby bypassing existing safety mechanisms. The proposed MIDAS enforces longer and more structured multi-image chained reasoning, substantially increases the model’s reliance on visual cues while delaying the exposure of malicious semantics and significantly reducing the model’s security attention, thereby improving the performance of jailbreak against advanced MLLMs. Extensive experiments across different datasets and MLLMs demonstrate that the proposed MIDAS outperforms state-of-the-art jailbreak attacks for MLLMs and achieves an average attack success rate of 81.46\\% across 4 closed-source MLLMs. Our code is available at this [link](https://github.com/Winnie-Lian/MIDAS).",
+      "record": "https://openreview.net/forum?id=tXsE2wKPvx",
+      "track": "vision",
+      "projects": [
+        "Efficient multi-image reasoning"
+      ],
+      "version": "2603.00565v1",
+      "motivation": "Existing safety mechanisms fail when models rely on fragmented visual cues to bypass security filters.",
+      "gap": "Single-image masking methods struggle against closed-source models due to limited reasoning path extension.",
+      "problem": "How can multi-image dispersion and semantic reconstruction effectively jailbreak advanced multimodal large language models?",
+      "approach": "The method decomposes harmful semantics into subunits, disperses them across multiple images, and uses cross-image reasoning to reconstruct intent.",
+      "novelty": "This work introduces a framework that enforces structured chained reasoning while delaying the exposure of malicious content.",
+      "result": "MIDAS achieves an 81.46% average attack success rate against four closed-source multimodal large language models.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Understanding multi-image reasoning vulnerabilities is critical for securing next-generation artificial intelligence systems.",
+      "opportunity": "Can adversarial visual cues be engineered to exploit latent reasoning chains in open-weight models?",
+      "experiment": "Test MIDAS on five additional open-source models and measure the change in attack success rate percentage.",
+      "source": "model",
+      "top": true,
+      "code": "https://github.com/Winnie-Lian/MIDAS"
+    },
+    {
+      "id": "2605.30290",
+      "title": "Self-Trained Verification for Training- and Test-Time Self-Improvement",
+      "authors": [
+        "Chen Henry Wu",
+        "Aditi Raghunathan"
+      ],
+      "venue": "NeurIPS 2026 Poster",
+      "published": "2026-09-24",
+      "abstract": "Self-improvement at scale has been a longstanding goal for reasoning models, and there are two natural places to do it: at test time, through verification-refinement (V-R) loops; and at training time, through self-training methods. Both are gated by the same bottleneck: the verifier. V-R loops stall when verifier scores inflate over rounds while accuracy stagnates, and when feedback is too generic to act on; self-training fails similarly when bad self-generated data are added to training. Better verifiers would unlock both, but the capability we want to train, i.e., catching errors the generator cannot detect in its own work, has neither finetuning data nor a verifiable reward. To address this challenge, we propose *self-trained verification* (STV). Our key observation is that, while a model cannot catch these errors alone, it can when shown the reference solution. We turn this asymmetry into a supervision target and train the verifier to imitate a more informed version of itself. At test time, STV substantially improves V-R loops on hard problems, while standard alternatives (e.g., SFT, RL on verifier scores, and even meta-verifiers) do not. STV roughly doubles accuracy on hard DAPO math and lifts it 14x on the hardest SciKnowEval problems (1.5% to 21%). At training time, starting from an RL-converged generator, putting the STV verifier in the loop yields a further 33% relative gain in test-time pass@1. More notably, the generator's standalone pass@1, with no verifier at inference time, climbs 30% relative past where continued RL had converged. Hence, the next frontier in reasoning may lie in how we train verifiers.",
+      "record": "https://openreview.net/forum?id=KdMT1obOmV",
+      "track": "improve",
+      "projects": [],
+      "version": "2605.30290v2",
+      "motivation": "Existing self-improvement methods stall because current verifiers cannot catch errors they themselves generate.",
+      "gap": "Standard training and test-time loops fail when feedback is generic or data quality degrades.",
+      "problem": "How can we train a verifier to detect errors the generator misses without explicit error examples?",
+      "approach": "The model learns to imitate its own reference solution to create supervision for verification.",
+      "novelty": "This method turns the asymmetry between generating and verifying into a trainable signal.",
+      "result": "STV doubles accuracy on math tasks and increases pass@1 by 30% relative to RL convergence.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Understanding how to train verifiers is essential for scaling reasoning models beyond current limits.",
+      "opportunity": "Can we apply this self-imitation strategy to improve verification in non-mathematical domains?",
+      "experiment": "Test STV on a new domain where reference solutions are available and measure pass@1 gains.",
+      "source": "model",
+      "top": false
+    },
+    {
+      "id": "2609.40103",
+      "title": "JuryFlow: Disagreement-Guided Human-in-the-Loop Multi-Agent Evaluation",
+      "authors": [
+        "MuFeng Yang",
+        "Junwei Yu",
+        "Yepeng Ding"
+      ],
+      "doi": "10.1145/3841580.3841619",
+      "record": "https://doi.org/10.1145/3841580.3841619",
+      "abstract": "Large language models (LLMs) are increasingly deployed as automated judges for AI-generated content, yet a single judge is unreliable and even a panel of judges leaves a hard residue: when judges disagree, majority voting discards the conflict instead of resolving it. We present JuryFlow, a disagreement-guided, human-in-the-loop multi-agent evaluation framework that treats inter-judge disagreement not as noise to be averaged away, but as a precise, claim-level signal indicating where an evaluation is uncertain. JuryFlow decomposes each candidate response into atomic claims, has a panel of heterogeneous judges assign per-claim verdicts, and builds a disagreement graph whose nodes are scored by verdict entropy and whose edges encode structural similarity between claims. A human acts as a structural guide, selecting which disagreement to resolve through a single, minimal intervention rather than re-labeling the response, after which the focal claim is re-evaluated, the correction propagates along graph edges and to historically similar cases, and is crystallized into reusable rubric entries that all judges inherit, making the evaluator progressively self-refining. To enable large-scale, reproducible benchmarking without human studies, we evaluate JuryFlow in an automatic configuration in which focal selection is made by entropy ranking. On MT-Bench and LLMBar, JuryFlow improves agreement with gold labels over single-judge and majority-vote panel baselines, and ablations isolate the contributions of disagreement-targeted re-evaluation, propagation, and rubric induction. We contribute (1) a human-in-the-loop paradigm that recasts the human from labeler to structural guide, (2) the JuryFlow framework operationalizing it through a disagreement graph, focal re-evaluation, and closed-loop rubric induction, and (3) an evaluation protocol with ablations that isolate where the gains originate.",
+      "published": "2026-11-15",
+      "venue": "HAI 2026",
+      "version": "2609.40103v1",
+      "track": "human",
+      "projects": [],
+      "motivation": "Existing automated judges discard conflicting verdicts rather than resolving uncertainty in AI content evaluation. Current methods struggle when multiple heterogeneous models disagree on atomic claims within a response. This paper investigates how disagreement signals can guide human intervention to improve evaluation accuracy.",
+      "gap": "Standard majority voting ignores the structural reasons for conflict, leaving unresolved uncertainty in automated judging systems.",
+      "problem": "How can inter-judge disagreement be transformed into actionable guidance rather than discarded noise?",
+      "approach": "JuryFlow decomposes responses into claims, maps disagreements onto a graph, and uses minimal human intervention to resolve focal points.",
+      "novelty": "The framework treats humans as structural guides who propagate corrections through a disagreement graph to refine rubrics.",
+      "result": "On MT-Bench and LLMBar, JuryFlow improves agreement with gold labels over single-judge and majority-vote panel baselines, and ablations isolate the contributions of disagreement-targeted re-evaluation, propagation, and rubric induction.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Human-AI collaboration benefits from frameworks that leverage human insight to resolve model uncertainty rather than simply averaging outputs.",
+      "opportunity": "Can disagreement graphs scale effectively when human intervention becomes too costly for massive datasets?",
+      "experiment": "Compare asking one clarifying question with acting immediately. Record user effort, corrections and final task success.",
+      "source": "mixed",
+      "top": false
+    },
+    {
+      "id": "2612.17905",
+      "version": "2612.17905v1",
+      "title": "R$^2$EC: A Reasoning-centric Referring Expression Comprehension Benchmark with Progressive Reasoning Agent",
+      "authors": [
+        "Zongjian Wu",
+        "Tong Zhang",
+        "Shijie Zhang",
+        "Lei Zhang"
+      ],
+      "published": "2026-12-11",
+      "abstract": "Referring Expression Comprehension (REC) aims to detect visual targets by the given images and corresponding natural language expressions. Despite recent advances in vision-language models, existing REC benchmarks cover limited reasoning scenarios and impose restrictive task settings, typically assuming that each expression maps to a unique object. To address these limitations, we introduce R$^2$EC, a reasoning-centric benchmark for open-world REC. R$^2$EC features three key advancements: (1) diverse reasoning scenarios including forged sample reasoning, artistic and sports understanding, visually intensive settings, and more; (2) variable target counts covering none-target, single-target, and multi-target scenarios; (3) flexible image inputs supporting single-image and multi-image inputs. Furthermore, as conventional metrics are insufficient for this generalized task setting, we propose Generalized Grounding Accuracy Metric (GGA), a unified metric for evaluating REC performance across diverse scenarios. Finally, we develop a progressive reasoning agent (ProRA), which decouples complex expressions into core semantics and sub-evidences via a three-stage Observation-Candidate Generation-Verification cascade, alleviating target omission and confusion between visually similar instances. Extensive experiments demonstrate that R$^2$EC substantially challenges existing models in complex reasoning scenarios, paving the way for reasoning-centric REC.",
+      "track": "agents",
+      "projects": [
+        "Efficient multi-image reasoning"
+      ],
+      "motivation": "Existing benchmarks fail to test open-world reasoning with multiple targets or forged samples effectively.",
+      "gap": "Current methods struggle when expressions map to none, single, or multiple objects simultaneously.",
+      "problem": "How can we evaluate and improve visual grounding in complex multi-target reasoning scenarios?",
+      "approach": "The paper introduces a three-stage cascade that decouples semantics from evidence for flexible inputs.",
+      "novelty": "This work proposes R$^2$EC, the Generalized Grounding Accuracy Metric, and a Progressive Reasoning Agent.",
+      "result": "ProRA achieves higher accuracy than baselines on forged samples, multi-targets, and visually intensive tests.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Efficient multi-image reasoning requires handling complex visual evidence without redundant computation.",
+      "opportunity": "Can we adapt ProRA to reduce latency while maintaining high accuracy on large-scale datasets?",
+      "experiment": "Insert one incorrect observation mid-task and measure how often the agent recovers, alongside final success.",
+      "source": "mixed",
+      "top": false
+    }
+  ],
+  "synthesis": {
+    "connection": "MIDAS disperses harmful intent across images while JuryFlow maps disagreement onto graphs to resolve uncertainty. Both address fragmentation in complex reasoning tasks.",
+    "question": "Can graph-based conflict resolution improve the detection of dispersed adversarial semantics in multimodal inputs?",
+    "experiment": "Compare MIDAS attack success rates against a modified JuryFlow evaluation framework on closed-source models using progressive reasoning agents."
+  }
+}
