@@ -1,0 +1,128 @@
+{
+  "date": "2027-01-02",
+  "papers": [
+    {
+      "id": "2605.12925",
+      "title": "AgentLens: Revealing The Lucky Pass Problem in SWE-Agent Evaluation",
+      "authors": [
+        "Priyam Sahoo",
+        "Gaurav Mittal",
+        "Xiaomin Li",
+        "Shengjie Ma",
+        "Benjamin Steenhoek",
+        "Pingping Lin",
+        "Yu Hu"
+      ],
+      "venue": "NeurIPS 2026 Poster",
+      "published": "2026-09-25",
+      "abstract": "Evaluation of software engineering (SWE) agents is dominated by a binary signal: whether the final patch passes the tests. This outcome-only view treats a principled solution and a chaotic trial-and-error process as equivalent. We show that this equivalence is empirically false. We evaluate 2,614 OpenHands trajectories from eight model backends on 60 SWE-bench Verified tasks. Of these, 47 have enough passing trajectories to construct task-level process references, yielding a 1,815-trajectory evaluation subset. Among passing trajectories in this subset, 10.7% exhibit behavior we call a Lucky Pass: regression cycles, blind retries, missing verification, or temporally disordered exploration, implementation, and verification. We introduce AgentLens, a framework for process-level assessment of SWE-agent trajectories, and release AgentLens-Bench, a dataset of 1,815 trajectories annotated with quality scores, waste signals, divergence points, and 47 task-level Prefix Tree Acceptor (PTA) references. AgentLens builds PTA references by merging multiple passing solutions for the same task, and uses a context-sensitive intent labeler to assign actions to Exploration, Implementation, Verification, or Orchestration based on trajectory history rather than tool identity alone. On AgentLens-Bench, the quality score separates passing trajectories into Lucky, Solid, and Ideal tiers and further decomposes Lucky Passes into five recurring mechanisms. Across the eight model backends, Lucky rates range from 0.5% to 23.2%, and some models move by as many as five rank positions when ranked by quality score instead of pass rate. We publicly release AgentLens-Bench and the AgentLens SDK.",
+      "record": "https://openreview.net/forum?id=uHjkDW1QfY",
+      "track": "agents",
+      "projects": [],
+      "version": "2605.12925v5",
+      "motivation": "Existing software engineering agent evaluations treat all passing patches equally, ignoring how chaotic or lucky the success was.",
+      "gap": "Current methods struggle to distinguish between principled development and blind trial-and-error that coincidentally passes tests.",
+      "problem": "This paper investigates whether relying solely on final test pass rates masks critical flaws in agent problem-solving processes.",
+      "approach": "The authors analyze thousands of agent trajectories to identify patterns where agents succeed through luck rather than skill.",
+      "novelty": "AgentLens introduces a process-level assessment framework that categorizes successful attempts into Lucky, Solid, and Ideal tiers.",
+      "result": "Across the eight model backends, Lucky rates range from 0.5% to 23.2%, and some models move by as many as five rank positions when ranked by quality score instead of pass rate.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Understanding these lucky successes is vital for building reliable software engineering agents that generalize beyond coincidental test passes.",
+      "opportunity": "How might we design evaluation metrics that penalize reliance on luck rather than rewarding consistent, principled problem-solving?",
+      "experiment": "Researchers could run a controlled test comparing model performance under strict process constraints versus open exploration to measure the reduction in Lucky Pass rates.",
+      "source": "mixed",
+      "top": true
+    },
+    {
+      "id": "2502.03009",
+      "title": "Scaling Laws for Upcycling Mixture-of-Experts Language Models",
+      "authors": [
+        "Seng Pei Liew",
+        "Takuya Kato",
+        "Sho Takase"
+      ],
+      "venue": "ICML 2025 Poster",
+      "published": "2025-05-01",
+      "abstract": "Pretraining large language models (LLMs) is resource-intensive, often requiring months of training time even with high-end GPU clusters.\n There are two approaches of mitigating such computational demands: reusing smaller models to train larger ones (upcycling), and training computationally efficient models like mixture-of-experts (MoE).\n In this paper, we study the upcycling of LLMs to MoE models, of which the scaling behavior remains underexplored.\n Through extensive experiments, we identify empirical scaling laws that describe how performance depends on dataset size and model configuration.\n Particularly, we show that, while scaling these factors improves performance, there is a novel interaction term between the dense and upcycled training dataset that limits the efficiency of upcycling at large computational budgets.  \n Based on these findings, we provide guidance to scale upcycling, and establish conditions under which upcycling outperforms from-scratch trainings within budget constraints.",
+      "record": "https://openreview.net/forum?id=ZBBo19jldX",
+      "track": "vision",
+      "projects": [
+        "Converting pretrained LLMs and VLMs to MoE"
+      ],
+      "version": "2502.03009v2",
+      "motivation": "Upcycling large language models into mixture-of-experts architectures remains underexplored despite its potential to reduce training costs.",
+      "gap": "Existing methods struggle to quantify the novel interaction term between dense and upcycled datasets that limits efficiency at scale.",
+      "problem": "This paper investigates how dataset size and model configuration interact when scaling upcycled mixture-of-experts language models.",
+      "approach": "The researchers conducted extensive experiments to derive empirical scaling laws governing performance in this specific conversion process.",
+      "novelty": "We identify a unique interaction term between training data types that constrains the efficiency gains of upcycling large models.",
+      "result": "Performance improves with scale but hits an efficiency ceiling due to the identified interaction term, with exact metrics not stated in the abstract.",
+      "limitations": "Not stated in the abstract.",
+      "why": "Understanding these scaling laws is critical for converting pretrained LLMs and VLMs to MoE structures without prohibitive computational costs.",
+      "opportunity": "How might these interaction terms differ when upcycling vision-language models compared to standard text-only language models?",
+      "experiment": "Run a controlled test measuring performance variance across different dataset ratios to measure the magnitude of the identified interaction term.",
+      "source": "model",
+      "top": false
+    },
+    {
+      "id": "2602.04837",
+      "title": "Group-Evolving Agents: Open-Ended Self-Improvement via Experience Sharing",
+      "authors": [
+        "Zhaotian Weng",
+        "Antonis Antoniades",
+        "Deepak Nathani",
+        "Zhen Zhang",
+        "Sophia Pu",
+        "Eric Wang"
+      ],
+      "doi": "10.52202/087202-0459",
+      "record": "https://doi.org/10.52202/087202-0459",
+      "abstract": "Open-ended self-improving agents can autonomously modify their own structural designs to advance their capabilities and overcome the limits of pre-defined architectures, thus reducing reliance on human intervention. We introduce Group-Evolving Agents (GEA), a new paradigm for open-ended self-improvements, which treats a group of agents as the fundamental evolutionary unit, enabling explicit experience sharing and reuse within the group throughout evolution. Unlike existing open-ended self-evolving paradigms that adopt tree-structured evolution, GEA overcomes the limitation of inefficient utilization of exploratory diversity caused by isolated evolutionary branches. We evaluate GEA on challenging coding benchmarks, where it significantly outperforms state-of-the-art self-evolving methods (71.0% vs. 56.7% on SWE-bench Verified, 88.3% vs. 68.3% on Polyglot) and matches or exceeds top human-designed agent frameworks (71.8% and 52.0% on two benchmarks, respectively). Analysis reveals that GEA more effectively converts early-stage exploratory diversity into sustained, long-term progress, achieving stronger performance under the same number of evolved agents. Furthermore, GEA exhibits consistent transferability across different coding models and greater robustness, fixing framework-level bugs in 1.4 iterations on average, versus 5 for self-evolving methods.",
+      "published": "2026-01-01",
+      "venue": "COLM 2026",
+      "version": "2602.04837v1",
+      "track": "human",
+      "projects": [],
+      "motivation": "Open-ended agents reduce human intervention by autonomously modifying their own structural designs to overcome architectural limits.",
+      "gap": "Existing tree-structured evolution methods struggle with inefficient exploratory diversity due to isolated evolutionary branches.",
+      "problem": "How can a group of agents share experience to enable sustained, long-term self-improvement in coding tasks?",
+      "approach": "Group-Evolving Agents treat a group as the fundamental unit to enable explicit experience sharing and reuse throughout evolution.",
+      "novelty": "GEA overcomes isolation by allowing groups to convert early exploratory diversity into sustained progress better than tree methods.",
+      "result": "We evaluate GEA on challenging coding benchmarks, where it significantly outperforms state-of-the-art self-evolving methods (71.0% vs. 56.7% on SWE-bench Verified, 88.3% vs. 68.3% on Polyglot) and matches or exceeds top human-designed agent frameworks (71.8% and 52.0% on two benchmarks, respectively).",
+      "limitations": "Not stated in the abstract.",
+      "why": "This work connects to human-AI collaboration by reducing reliance on human intervention through autonomous structural modification.",
+      "opportunity": "Can group-based evolution scale effectively to non-coding domains where experience transfer is less structured?",
+      "experiment": "Compare asking one clarifying question with acting immediately. Record user effort, corrections and final task success.",
+      "source": "mixed",
+      "top": false
+    },
+    {
+      "id": "2612.47817",
+      "version": "2612.47817v1",
+      "title": "CREST: Self-Evolving LLMs via Reference-Solution-Free Optimization Environments",
+      "authors": [
+        "Kevin Phuong"
+      ],
+      "published": "2026-12-30",
+      "abstract": "A central challenge in recursive self-improvement (RSI) is providing reliable feedback when language models generate their own training problems. When verification requires an answer key, a model is limited to problems it already knows how to solve. We introduce CREST (Continuous Reference-free Environment Self-Training), a self-training framework built on self-generated, continuously scored optimization environments requiring no stronger teacher, reference solutions, or external document corpus. The key insight is that a model can specify how to measure an improvement before it can demonstrate one. A proposer writes each problem, a feasible baseline, and an executable verifier that checks constraints and scores candidate solutions. In our first instantiation, CREST-Frozen, the proposer stays fixed while the solver learns through reinforcement learning (RL) to beat these baselines, promoting its own discoveries into progressively harder targets. Empirically, CREST-Frozen improves Qwen3-8B across external optimization and coding benchmarks, lifting AlgoTune speedups past Qwen3-Coder-30B-A3B-Instruct, more than tripling valid CUDA kernel generation on KernelBench-40, and transferring to discrete pass/fail coding on APPS and LiveCodeBench (+7.4 percentage points), whereas RL on human-authored APPS problems degrades every other benchmark we tested below the base model. Controlled ablations further show that dropping reference solutions yields 2.8x as many active training tasks, and that crediting only strict improvements over the baseline prevents the degradation seen under unthresholded group-relative rewards on hidden optimization tasks. CREST therefore offers a practical, teacher-free and reference-free path toward scaling self-training without external training corpora.",
+      "track": "improve",
+      "projects": [],
+      "motivation": "Recursive self-improvement fails when models cannot verify their own generated problems without known answers.",
+      "gap": "Existing methods require reference solutions or external corpora that limit problem generation to known knowledge.",
+      "problem": "How can language models reliably self-train on novel optimization tasks without any teacher or answer key?",
+      "approach": "CREST uses a proposer-solver setup where the model defines verifiable constraints and scores its own improvements before demonstrating them.",
+      "novelty": "This framework eliminates the need for reference solutions, stronger teachers, or external document corpora by enabling self-defined measurement criteria.",
+      "result": "The abstract gives no clear standalone result.",
+      "limitations": "RL on human-authored APPS problems degraded performance across all other tested benchmarks compared to the base model.",
+      "why": "Self-improvement is critical for scaling AI, yet current verification mechanisms create a knowledge bottleneck that halts recursive progress.",
+      "opportunity": "Can we design a self-training loop where models define their own success metrics without relying on pre-existing answer keys?",
+      "experiment": "Freeze the evaluation set and compare three rounds of self-generated feedback with a fixed-feedback baseline at equal cost.",
+      "source": "mixed",
+      "top": false
+    }
+  ],
+  "synthesis": {
+    "connection": "Self-improving agents often rely on reference solutions, yet evaluation metrics may mask lucky successes rather than skill.",
+    "question": "Do self-evolving agents using reference-free optimization outperform those relying on external corpora when evaluated for genuine problem-solving ability?",
+    "experiment": "Compare Group-Evolving Agents and CREST on a coding benchmark without providing any reference solutions or prior corpora to measure true improvement rates."
+  }
+}
